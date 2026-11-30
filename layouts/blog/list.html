@@ -1,5 +1,17 @@
 {{ define "main" }}
-{{ $posts := .RegularPagesRecursive.ByDate.Reverse }}
+{{ $posts := .RegularPagesRecursive }}
+{{ $blogLang := .Language.Lang }}
+{{ $section := .Section }}
+{{ range hugo.Sites }}
+  {{ if ne .Language.Lang $blogLang }}
+    {{ range where .RegularPages "Section" $section }}
+      {{ if not (where .Translations "Language.Lang" $blogLang) }}
+        {{ $posts = $posts | append . }}
+      {{ end }}
+    {{ end }}
+  {{ end }}
+{{ end }}
+{{ $posts = $posts.ByDate.Reverse }}
 {{ $filters := slice
   (dict "label" "All" "id" "all")
   (dict "label" "Foundations" "id" "foundations")
