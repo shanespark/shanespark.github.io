@@ -7,3 +7,7 @@ ko:
   locale: ko-kr
   weight: 2
   disableKinds: [home, section, taxonomy, term]
+  params:
+    hugoblox:
+      locale:
+        date_format: '2006년 1월 2일'
