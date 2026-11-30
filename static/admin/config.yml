@@ -52,6 +52,8 @@ collections:
         widget: markdown
         i18n: true
         modes: [rich_text, raw]
+        captioned_images: false
+        hint: 이미지의 Title에 캡션을 입력합니다. 수식은 Insert 메뉴에서 넣을 수 있습니다.
         editor_components: [image, code-block, table, hr, highlight-text, inline-math, block-math, paper-callout, note-callout]
         default: |
           ## 한 줄 요약
@@ -66,26 +68,26 @@ collections:
       - name: card_image
         label: 메인 이미지
         widget: image
-        i18n: duplicate
+        i18n: sync
         required: false
         hint: 가로, 세로, 정사각형 이미지를 원본 비율 그대로 카드에 표시합니다. 비워두면 기본 그래픽을 표시합니다.
       - name: category
         label: 섹션
         widget: select
-        i18n: duplicate
+        i18n: sync
         required: false
         options: [Foundations, Interpretability/XAI, Agent Security, Benchmark]
         hint: 블로그 상단 필터에 사용합니다. 비워두면 All에만 표시합니다.
       - name: keyword
         label: 메인 키워드
         widget: string
-        i18n: duplicate
+        i18n: sync
         required: false
         hint: 날짜 옆에 표시합니다. 예) Mechanistic Interpretability, Prompt Injection. 비워두면 섹션 또는 글 종류를 표시합니다.
       - name: date
         label: 발행일
         widget: datetime
-        i18n: duplicate
+        i18n: sync
         type: date
         format: YYYY-MM-DD
         default: '{{now}}'
@@ -93,7 +95,7 @@ collections:
       - name: topic
         label: 글 종류
         widget: select
-        i18n: duplicate
+        i18n: sync
         default: Paper Review
         options:
           - {label: 논문 리뷰, value: Paper Review}
