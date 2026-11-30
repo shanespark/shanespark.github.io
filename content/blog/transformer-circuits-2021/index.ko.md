@@ -4,7 +4,9 @@ category: Interpretability/XAI
 keyword: Mechanistic Interpretability
 date: 2026-11-30
 topic: Paper Review
-summary: "0층의 bigram부터 2층의 induction head까지, 다음 토큰의 점수가 어디에서 왔는지 거꾸로 따라가 본다."
+summary: >-
+  0층의 bigram부터 2층의 induction head까지,
+  다음 토큰의 점수가 어디에서 왔는지 거꾸로 따라가 본다.
 draft: true
 authors: [me]
 math: true
