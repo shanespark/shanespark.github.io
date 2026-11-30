@@ -201,6 +201,92 @@ pre { overflow-x: auto; }
   outline-color: #d4b676;
 }
 
+[data-article-toc] {
+  --toc-muted: #526071;
+  --toc-highlight: #263b55;
+  --toc-line: #263b5529;
+  --toc-focus: #9b783b;
+  top: calc(var(--navbar-height) + .75rem);
+  max-block-size: min(32rem, 58dvh);
+  padding-block: .5rem;
+  scrollbar-width: thin;
+}
+
+.dark [data-article-toc] {
+  --toc-muted: #aab4c5;
+  --toc-highlight: #e7cc91;
+  --toc-line: #d4b67633;
+  --toc-focus: #d4b676;
+}
+
+[data-article-toc] .article-toc-section {
+  position: relative;
+  font-weight: 600;
+}
+
+[data-article-toc] .article-toc-section a {
+  display: block;
+  padding: .3rem .25rem;
+  color: var(--toc-muted);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  border-radius: .25rem;
+}
+
+[data-article-toc] .article-toc-section-expandable > a {
+  margin-inline-end: 1.875rem;
+}
+
+[data-article-toc] .article-toc-section a:hover,
+[data-article-toc] .article-toc-section a[aria-current="location"],
+[data-article-toc] details[open] > summary,
+[data-article-toc] summary:hover {
+  color: var(--toc-highlight);
+}
+
+[data-article-toc] .article-toc-section a:focus-visible,
+[data-article-toc] summary:focus-visible {
+  outline: 2px solid var(--toc-focus);
+  outline-offset: -2px;
+}
+
+[data-article-toc] summary {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  display: grid;
+  place-items: center;
+  inline-size: 1.625rem;
+  block-size: 1.875rem;
+  color: var(--toc-muted);
+  border-radius: .25rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+[data-article-toc] summary::-webkit-details-marker { display: none; }
+
+[data-article-toc] summary::after {
+  content: "";
+  inline-size: .4rem;
+  block-size: .4rem;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(-45deg);
+}
+
+[data-article-toc] details[open] > summary::after { transform: rotate(45deg); }
+
+.article-toc-subsections {
+  margin: .125rem 0 .35rem .3rem;
+  padding-inline-start: .55rem;
+  border-inline-start: 1px solid var(--toc-line);
+  font-size: .8125rem;
+  font-weight: 400;
+}
+
+.article-toc-subsections ul { padding-inline-start: .6rem; }
+
 @media (max-width: 640px) { #site-header .navbar-brand { font-size: 18px; } }
 @media (width <= 22.5rem) {
   #site-header .navbar-brand { font-size: 1rem; }
