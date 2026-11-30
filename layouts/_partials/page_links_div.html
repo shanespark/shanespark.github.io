@@ -1,0 +1,21 @@
+{{ if and (eq .Section "blog") .IsTranslated }}
+  {{ $korean := where .AllTranslations "Language.Lang" "ko" }}
+  {{ $english := where .AllTranslations "Language.Lang" "en" }}
+  {{ if and $korean $english }}
+    <nav class="article-language-switch" aria-label="{{ if eq .Language.Lang "ko" }}글 언어 선택{{ else }}Article language{{ end }}">
+      {{ range (slice (index $korean 0) (index $english 0)) }}
+        {{ $lang := .Language.Lang }}
+        <a href="{{ .RelPermalink }}" lang="{{ $lang }}" hreflang="{{ $lang }}"{{ if eq $lang $.Language.Lang }} aria-current="page"{{ else }} rel="alternate"{{ end }}>
+          {{- if eq $lang "ko" }}한국어{{ else }}English{{ end -}}
+        </a>
+      {{ end }}
+    </nav>
+  {{ end }}
+{{ end }}
+
+{{ $built := partial "functions/build_links" (dict "page" . "is_list" 0) }}
+{{ if gt (len $built) 0 }}
+<div class="">
+  {{ partial "page_links" (dict "page" . "is_list" 0) }}
+</div>
+{{ end }}
