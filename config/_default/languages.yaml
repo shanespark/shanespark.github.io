@@ -1,2 +1,9 @@
 en:
+  label: English
   locale: en-us
+  weight: 1
+ko:
+  label: 한국어
+  locale: ko-kr
+  weight: 2
+  disableKinds: [home, section, taxonomy, term]
