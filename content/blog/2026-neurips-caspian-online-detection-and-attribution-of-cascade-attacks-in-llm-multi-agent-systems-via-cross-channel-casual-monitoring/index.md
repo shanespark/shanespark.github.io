@@ -1,5 +1,5 @@
 ---
-title: '[2026, NeurIPS] CASPIAN: Online Detection and Attribution of Cascade Attacks in LLM Multi-Agent Systems via Cross-Channel Casual Monitoring'
+title: '[NeurIPS, 2026] CASPIAN: Online Detection and Attribution of Cascade Attacks in LLM Multi-Agent Systems via Cross-Channel Casual Monitoring'
 card_image: CASPIAN.png
 category: ''
 keyword: Kavana Venkatesh et al.
