@@ -1,0 +1,109 @@
+{{/* Table of Contents */}}
+
+{{- $toc := .Params.toc | default true -}}
+
+{{/* UI Text */}}
+{{- $on_this_page := T "on_this_page" }}
+{{- $edit_this_page := T "edit_page" }}
+{{- $compact := eq .Section "blog" -}}
+
+<nav class="hb-toc order-last hidden w-64 shrink-0 xl:block print:hidden px-4" aria-label="{{ if $compact }}{{ $on_this_page }}{{ else }}table of contents{{ end }}">
+  {{ partial "functions/get_hook" (dict "hook" "toc-start" "context" .) }}
+  {{- if $toc }}
+  <div {{ if $compact }}data-article-toc {{ end }}class="hb-scrollbar text-sm [hyphens:auto] sticky top-16 overflow-y-auto pr-4 pt-6 max-h-[calc(100vh-var(--navbar-height)-env(safe-area-inset-bottom))] -mr-4 rtl:-ml-4">
+    {{- with .Fragments.Headings -}}
+      <p class="mb-4 font-semibold tracking-tight">{{ $on_this_page }}</p>
+      {{- if $compact -}}
+        {{/* Promote the shallowest level for articles that start at H3 or below. */}}
+        {{- $firstLevel := 6 -}}
+        {{- range $.Fragments.HeadingsMap -}}
+          {{- if .Title -}}{{- $firstLevel = math.Min $firstLevel .Level -}}{{- end -}}
+        {{- end -}}
+        <ul class="article-toc-sections" role="list">
+          {{- partial "components/article-toc-items.html" (dict "headings" . "maxLevel" (math.Max 2 $firstLevel) "topLevel" true "lang" $.Language.Lang) -}}
+        </ul>
+      {{- else -}}
+        {{- range . -}}
+          <ul>
+            {{- with .Headings -}}{{ template "toc-headings" (dict "headings" . "level" 0) }}{{- end -}}
+          </ul>
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+
+    {{- $class := "" -}}
+    {{- if .Fragments.Headings -}}
+      {{- $class = "mt-8 border-t dark:border-neutral-700 pt-8" -}}
+    {{- end -}}
+
+    {{/* Page Features */}}
+    {{- if site.Params.hugoblox.repository.url | and .Params.editable -}}
+    <div class="{{ $class }} sticky bottom-0 flex flex-col items-start gap-2 pb-8">
+
+        {{ $edit_url := site.Params.hugoblox.repository.url | default "" }}
+        {{ $branch := site.Params.hugoblox.repository.branch | default "main" }}
+        {{ $dir := site.Params.hugoblox.repository.content_dir | default "content" }}
+        {{- with .File -}}{{ $edit_url = urls.JoinPath $edit_url "edit" $branch $dir (replace .Path "\\" "/") }}{{- end -}}
+        {{- with .Params.edit_url -}}{{ $edit_url = . }}{{- end -}}
+        <a class="text-xs font-medium text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100 contrast-more:text-gray-800 contrast-more:dark:text-gray-50" href="{{ $edit_url }}" target="_blank" rel="noreferer">{{ $edit_this_page }}</a>
+
+    </div>
+    {{- end -}}
+
+    {{ partial "components/backlinks" . }}
+
+    {{ partial "functions/get_hook" (dict "hook" "toc-end" "context" .) }}
+
+  </div>
+  {{ end -}}
+</nav>
+
+{{- if and $compact $toc .Fragments.Headings }}
+<script>
+  (() => {
+    const toc = document.querySelector('[data-article-toc]');
+    const links = new Map(Array.from(toc.querySelectorAll('.article-toc-sections a'), link => [
+      decodeURIComponent(link.hash), link,
+    ]));
+    function revealLinkedHeading() {
+      toc.querySelector('[aria-current="location"]')?.removeAttribute('aria-current');
+      let hash;
+      try { hash = decodeURIComponent(location.hash); } catch { return; }
+      const link = links.get(hash);
+      if (!link) return;
+      link.setAttribute('aria-current', 'location');
+      const section = link.closest('details');
+      if (section) section.open = true;
+    }
+    revealLinkedHeading();
+    window.addEventListener('hashchange', revealLinkedHeading);
+  })();
+</script>
+{{- end }}
+
+{{/* Render Headings */}}
+{{- define "toc-headings" -}}
+  {{- $headings := .headings -}}
+  {{- $level := .level -}}
+  {{- if ge $level 4 -}}
+    {{ return }}
+  {{- end -}}
+
+  {{- $padding := (mul $level 4) -}}{{/* Requires inclusion in Tailwind safelist!! */}}
+  {{- $class := cond (eq $level 0) "font-semibold" (printf "pl-%d rtl:pr-%d" $padding $padding) -}}
+
+  {{- range $headings }}
+    {{- if .Title }}
+      <li class="my-2 scroll-my-6 scroll-py-6">
+        <a class="{{ $class }} inline-block text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-300 w-full break-words" href="#{{ anchorize .ID }}">
+          {{- .Title | plainify | htmlUnescape -}}
+        </a>
+      </li>
+    {{- end -}}
+
+    {{- with .Headings -}}
+      {{ template "toc-headings" (dict "headings" . "level" (add $level 1)) }}
+    {{- end -}}
+
+  {{- end -}}
+{{- end -}}

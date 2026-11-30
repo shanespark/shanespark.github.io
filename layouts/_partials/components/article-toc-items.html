@@ -1,0 +1,24 @@
+{{- $context := . -}}
+{{- range .headings -}}
+  {{- if not .Title -}}
+    {{- with .Headings -}}
+      {{- partial "components/article-toc-items.html" (merge $context (dict "headings" .)) -}}
+    {{- end -}}
+  {{- else if or (not $context.topLevel) (le .Level $context.maxLevel) -}}
+    {{- $title := .Title | plainify | htmlUnescape -}}
+    {{- $children := partial "components/article-toc-items.html" (merge $context (dict "headings" .Headings "topLevel" false)) -}}
+    <li{{ if $context.topLevel }} class="article-toc-section{{ with $children }} article-toc-section-expandable{{ end }}"{{ end }}>
+      <a href="#{{ .ID }}">{{ $title }}</a>
+      {{- with $children -}}
+        {{- if $context.topLevel -}}
+          <details name="article-toc-sections">
+            <summary aria-label="{{ if eq $context.lang "ko" }}{{ $title }} 소제목{{ else }}Subsections of {{ $title }}{{ end }}"></summary>
+            <ul class="article-toc-subsections" role="list">{{ . }}</ul>
+          </details>
+        {{- else -}}
+          <ul role="list">{{ . }}</ul>
+        {{- end -}}
+      {{- end -}}
+    </li>
+  {{- end -}}
+{{- end -}}
