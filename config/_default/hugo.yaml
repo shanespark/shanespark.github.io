@@ -3,6 +3,7 @@ baseURL: 'https://shanespark.github.io/'
 defaultContentLanguage: en
 hasCJKLanguage: true
 defaultContentLanguageInSubdir: false
+disableDefaultLanguageRedirect: true
 enableRobotsTXT: true
 disableKinds: [taxonomy, term]
 enableGitInfo: false
