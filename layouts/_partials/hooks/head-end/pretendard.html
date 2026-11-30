@@ -26,6 +26,10 @@
     font-size: 1rem;
     line-height: 1.75;
   }
+  .page-body .prose code:not(pre code)::before,
+  .page-body .prose code:not(pre code)::after {
+    content: none;
+  }
   /* Give desktop articles a little more room without changing mobile gutters. */
   @media (min-width: 64rem) {
     .page-body main > .prose[data-pagefind-body] {
