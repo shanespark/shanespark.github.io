@@ -21,7 +21,7 @@ toc: true
 
 논문이라 부르기는 조금 애매한 칼럼과 비슷한 글인데, 중간중간 필요한 부분만 읽어도 Anthropic 연구진의 분석에 감탄을 했다. 그래서 언젠가 처음부터 끝까지 분석해서 리뷰하는 글을 쓰고 싶었는데, 이 포스팅이 그 글이 될 것 같다. 잘못된 표현일 수는 있지만, 일관성을 위해 Anthropic에서 공개한 이 글을 '논문'으로 간주하고 글을 작성하겠다.
 
-> [!PAPER] [A Mathematical Framework for Transformer Circuits](https://transformer-circuits.pub/2021/framework/index.html)
+> [!PAPER] [A Mathematical Framework for Transformer Circuits](<https://transformer-circuits.pub/2021/framework/index.html>)
 
 Nelson Elhage, Neel Nanda, Catherine Olsson et al. · Anthropic · 2021년 12월 22일
 
@@ -113,7 +113,7 @@ Attention pattern을 고정하면 각 경로는 선형으로 다룰 수 있다. 
 
 ### High-Level Architecture
 
-![Transformer의 High-Level Architecture](<high-level architecture.png>)
+![](<high-level architecture.png> "Transformer의 High-Level Architecture")
 
 Transformer 자체의 단순화 이외에도 이 논문에서는 GPT를 비롯한 autoregressive 언어 모델에 초점을 맞춘다.
 
@@ -141,7 +141,7 @@ Token unembedding은 마지막 residual stream를 토큰별 점수인 logits로 
 
 여기서 잠깐! 앞에서 각 head의 결과를 Residual Stream에 더한다고 했다. 그러면 앞쪽 head가 써 둔 정보가 뒤쪽 head의 계산에 실제로 들어갔는지는 어떻게 알 수 있을까?
 
-![Residual Stream의 읽기와 쓰기, 곱으로 드러나는 Virtual Weight](paper-figures/virtual-weights.svg "Residual Stream에서 두 레이어를 잇는 Virtual Weight · Elhage 외, 2021")
+![Residual Stream의 읽기와 쓰기, 곱으로 드러나는 Virtual Weight](paper-figures/virtual-weights.svg "Residual Stream에서 두 레이어를 잇는 Virtual Weight")
 
 [원문 그림 보기](https://transformer-circuits.pub/2021/framework/index.html#virtual-weights)
 
@@ -167,7 +167,7 @@ $$
 
 그러면 Attention Head가 실제로 옮기는 정보는 무엇일까? 이제부터 $i$는 **정보를 받는 현재 위치**(destination), $j$는 **정보를 읽어 오는 위치**(source)라고 하겠다. 또한 $x_i$는 지금 보고 있는 층에서 $i$번 위치의 Residual Stream이다.
 
-![Attention Head가 토큰 A의 잔차 흐름에서 정보를 읽어 토큰 B의 잔차 흐름에 쓰는 도식](paper-figures/attention-information-movement.svg "Attention Head의 토큰 간 정보 이동 · Elhage 외, 2021")
+![Attention Head가 토큰 A의 잔차 흐름에서 정보를 읽어 토큰 B의 잔차 흐름에 쓰는 도식](paper-figures/attention-information-movement.svg "Attention Head의 토큰 간 정보 이동")
 
 [원문 그림 보기](https://transformer-circuits.pub/2021/framework/index.html#architecture-attn-as-movement)
 
@@ -226,7 +226,7 @@ $W_UW_E$에서 토큰 $t_i$에 해당하는 **열 하나**를 꺼내면 그게 �
 
 이제 Attention Layer를 하나 추가하자. 위와 같이 $z_i$를 구하고 싶다면, 처음 임베딩에 각 head가 써 넣은 결과를 더한 다음 unembedding을 적용하면 된다. Unembedding은 선형이기 때문에 각각의 경로에 먼저 적용하고 더해도 결과가 같다.
 
-![한 층의 Transformer 식에서 Direct Path와 각 Attention Head의 항을 분리한 원문 도식](paper-figures/one-layer-path-expansion.svg "1층 Transformer의 Direct Path와 각 head의 logit 기여 · Elhage 외, 2021")
+![한 층의 Transformer 식에서 Direct Path와 각 Attention Head의 항을 분리한 원문 도식](paper-figures/one-layer-path-expansion.svg "1층 Transformer의 Direct Path와 각 head의 logit 기여")
 
 [원문 그림 보기](https://transformer-circuits.pub/2021/framework/index.html#onel-path-expansion)
 
@@ -278,7 +278,7 @@ $$
 
 여기서 같은 방식 때문에 생기는 문제도 있다. 한 head가 `keep … in mind`와 `keep … at bay`를 모두 지원한다고 해보자. `in`과 `at`이 모두 앞의 `keep`을 찾아가고, `keep`을 찾았을 때 OV가 `mind`와 `bay`를 둘 다 밀어준다면, 이 head만 놓고 볼 때 `keep … in bay`나 `keep … at mind`도 밀어줄 수 있다. QK와 OV가 source를 기준으로 분리되어 있어서 생기는 교차 조합이다. 다른 head나 Direct Path가 이 점수를 다시 바꿀 수 있으므로, 모델이 그 표현을 실제로 생성한다는 뜻까지는 아니다.
 
-![Pixmap, Lloyd, keep에서 나타난 정상적인 Skip-Trigram과 교차 조합을 나란히 비교한 표](paper-figures/skip-trigram-bugs.svg "Skip-Trigram의 교차 조합 사례 · Elhage 외, 2021")
+![Pixmap, Lloyd, keep에서 나타난 정상적인 Skip-Trigram과 교차 조합을 나란히 비교한 표](paper-figures/skip-trigram-bugs.svg "Skip-Trigram의 교차 조합 사례")
 
 [원문 그림 보기](https://transformer-circuits.pub/2021/framework/index.html#skip-trigram-bugs)
 
@@ -306,7 +306,7 @@ $W_{OV}$에 SVD를 적용해서 $W_{OV}=U\Sigma V^\top$로 쓴다고 하자. $V^
 2. **토큰별 순위.** 그 토큰의 점수가 다른 후보들에 비해 얼마나 크게 오르는지 본다. 같은 철자라도 토큰화가 달라질 수 있으므로 상위 몇 개의 후보도 함께 본다.
 3. **Eigenvalue 분포.** 어떤 토큰 조합 $v$에 대해 $C_{OV}v=\lambda v$이고 $\lambda$가 양의 실수라면, 그 조합이 logit 쪽에서 같은 방향으로 강화된다. 원문에서는 초기화 가중치와 비교해서, 학습된 모델의 여러 head가 양의 방향에 치우친다는 것을 보여준다. 한 모델에서는 12개 중 10개가 이 요약 지표에서 복사 성질을 보였다.
 
-![Attention Head별 OV 고윳값의 양의 방향 편향을 나타낸 원문 히스토그램](paper-figures/copying-heads.svg "학습된 head별 OV 고윳값 요약 · Elhage 외, 2021")
+![Attention Head별 OV 고윳값의 양의 방향 편향을 나타낸 원문 히스토그램](paper-figures/copying-heads.svg "학습된 head별 OV 고윳값 요약")
 
 [원문 그림 보기](https://transformer-circuits.pub/2021/framework/index.html#copying-matrix)
 
@@ -374,7 +374,7 @@ $$
 
 ### 첫 번째 A와 두 번째 A 사이에서 일어나는 일
 
-이제 앞에서 이야기한 Induction Head를 볼 차례다. 입력으로 $[A][B]\ldots[A]$가 주어졌을 때, 마지막 $A$에서 다음 토큰으로 $B$를 예측한다고 해보자. 이전 $A$가 어디 있었는지 알면 그 뒤의 $B$를 참고할 수 있다. **이전 $A$를 찾는 계산과 그 뒤의 $B$를 읽어 오는 계산**을 어떻게 하나의 head에 연결할 수 있을까?
+이제 앞에서 이야기한 Induction Head를 볼 차례다. 입력으로 $[A][B]\ldots[A]$가 주어졌을 때, 마지막 $A$에서 다음 토큰으로 $B$를 예측한다고 해보자. 이전 $A$가 어디 있었는지 알면 그 뒤의 $B$를 참고할 수 있다. **이전** $A$**를 찾는 계산과 그 뒤의** $B$**를 읽어 오는 계산**을 어떻게 하나의 head에 연결할 수 있을까?
 
 논문에서 다룬 최소 회로는 두 개의 head로 설명할 수 있다.
 
@@ -384,14 +384,14 @@ $$
 
 내가 이 부분에서 먼저 확인하고 싶었던 것은 **어느 위치에 무엇이 있는지**였다. 첫 번째 층이 끝난 뒤, 이전 $B$의 위치에는 ‘이 위치의 토큰은 $B$다’에 해당하는 정보와 ‘바로 앞에 $A$가 나왔다’에 해당하는 정보가 같이 있다. 앞의 것은 OV에서 활용하고, 뒤의 것은 QK에서 활용한다. ==**같은 위치에서 한쪽은 찾기 위한 정보를, 다른 쪽은 예측에 쓸 정보를 읽는다.**== [원문 그림 · Position Shift와 Induction Head](https://transformer-circuits.pub/2021/framework/index.html#how-induction-heads-work)
 
-![Potters와 Dursley 예시에서 Key, Query, attention으로 옮긴 정보와 logit 기여가 표시된 그림](paper-figures/induction-mechanism.svg "더 큰 모델에서 관찰한 Induction Head의 두 사례 · Elhage 외, 2021")
+![Potters와 Dursley 예시에서 Key, Query, attention으로 옮긴 정보와 logit 기여가 표시된 그림](paper-figures/induction-mechanism.svg "더 큰 모델에서 관찰한 Induction Head의 두 사례")
 
 [원문 그림 보기](https://transformer-circuits.pub/2021/framework/index.html#how-induction-heads-work)
 
 > [!NOTE] 간단한 예시
 > 입력으로 `[라][무] … [라]`가 주어졌다고 하자. 괄호 하나는 토큰 하나라고 가정한다. 마지막 `[라]`가 첫 번째 `[라]`에 attention을 주는 장면을 상상하기 쉽다. 실제로 이 회로에서는 첫 번째 head가 `[무]` 위치에 이전 토큰 `[라]`의 정보를 미리 써 둔다. 두 번째 head는 그 정보를 Key로 읽어 `[무]` 위치를 찾고, 그 위치에 있던 `[무]`의 점수를 올린다.
 
-앞에서 봤던 1-layer 모델도 복사를 할 수 있었다. 이를 $[B]\ldots[A]\rightarrow[B]$라고 적어보면, 현재 $A$에서 앞의 $B$를 찾아가는 데에는 학습된 $A$와 $B$의 관계가 들어간다. 반면 2-layer의 이 회로에서는 **문맥 안에서 $A$ 뒤에 뭐가 왔는지**가 답의 후보를 정한다. 같은 현재 토큰 $A$에서도 입력을 $[A][D]\ldots[A]$로 바꾸면 이전 사례에 맞춰 $D$를 밀어줄 수 있다. 가중치를 업데이트하지 않고 입력 안의 사례를 활용한다는 의미에서, 저자들은 이를 In-Context Learning의 한 메커니즘으로 본다. [Induction Heads](https://transformer-circuits.pub/2021/framework/index.html#induction-heads) · [How Induction Heads Work](https://transformer-circuits.pub/2021/framework/index.html#how-induction-heads-work)
+앞에서 봤던 1-layer 모델도 복사를 할 수 있었다. 이를 $[B]\ldots[A]\rightarrow[B]$라고 적어보면, 현재 $A$에서 앞의 $B$를 찾아가는 데에는 학습된 $A$와 $B$의 관계가 들어간다. 반면 2-layer의 이 회로에서는 **문맥 안에서** $A$ **뒤에 뭐가 왔는지**가 답의 후보를 정한다. 같은 현재 토큰 $A$에서도 입력을 $[A][D]\ldots[A]$로 바꾸면 이전 사례에 맞춰 $D$를 밀어줄 수 있다. 가중치를 업데이트하지 않고 입력 안의 사례를 활용한다는 의미에서, 저자들은 이를 In-Context Learning의 한 메커니즘으로 본다. [Induction Heads](https://transformer-circuits.pub/2021/framework/index.html#induction-heads) · [How Induction Heads Work](https://transformer-circuits.pub/2021/framework/index.html#how-induction-heads-work)
 
 ### 저자들은 이 설명을 어떻게 확인했을까?
 
@@ -401,7 +401,7 @@ $$
 2. **무작위 토큰을 반복해도 같은 패턴이 나타나는지.** 어휘에서 균등하게 뽑은 토큰 시퀀스를 세 번 반복해 넣었다. 예를 들어 $[A][B][C][A][B][C][A][B][C]$라면, 두 번째 $A$ 위치에서 첫 번째 반복 구간의 $B$를 가리키는지 보는 식이다. 토큰 사이에 일반적인 언어 규칙이 없어도, 앞에 나온 순서를 참고해 다음 토큰을 복사하는 패턴을 관찰할 수 있었다. Attention 그림에서 반복 간격만큼 떨어져 보이는 띠를 보면 이 동작을 이해하기 쉽다.
 3. **가중치에도 이 설명과 맞는 구조가 있는지.** 뒤쪽 head가 읽은 토큰의 점수를 올리는 OV 구조와, 앞쪽 head가 옮겨 놓은 이전 토큰의 정보를 현재 토큰과 맞춰보는 QK 구조가 함께 있어야 한다. 저자들은 두 행렬의 eigenvalue 요약 지표를 봤을 때, 지목한 Induction Head들이 두 성질 모두에서 강하게 나타남을 확인했다. 이 지표는 후보를 찾는 단서이고, 앞의 문맥 실험과 함께 봤을 때 어떤 회로인지 더 구체적으로 해석할 수 있다.
 
-![가로축의 OV 복사 지표와 세로축의 K-composed QK 매칭 지표가 모두 높은 곳에 Induction Head가 모인 산점도](paper-figures/induction-qk-ov.svg "Induction Head의 OV와 QK 고윳값 지표 · Elhage 외, 2021")
+![가로축의 OV 복사 지표와 세로축의 K-composed QK 매칭 지표가 모두 높은 곳에 Induction Head가 모인 산점도](paper-figures/induction-qk-ov.svg "Induction Head의 OV와 QK 고윳값 지표")
 
 [원문 그림 보기](https://transformer-circuits.pub/2021/framework/index.html#checking-the-mechanistic-theory)
 
@@ -409,9 +409,7 @@ $$
 
 한 가지 읽을 때 주의할 점이 있다. 원문에 있는 Q/K/V-Composition 그림은 행렬 곱의 Frobenius norm을 계산하는 과정에 오류가 있어서 저자들이 뒤에 정정했다. 수정된 그림에서도 Previous-token Head의 K-Composition은 중요하게 남았다. 추가로 두 Induction Head가 직전의 여러 토큰을 참고하는 다른 head와도 연결되는 것이 보인다. 위의 $[A][B]\ldots[A]$ 예시를 최소 회로로 잡아 두면, 수정된 그림에서 여기에 어떤 경로가 더 붙었는지 살펴볼 수 있다. [분석에 사용된 시각화](https://transformer-circuits.pub/2021/framework/index.html#analyzing-a-two-layer-model) · [저자 정정 및 수정된 그림](https://transformer-circuits.pub/2021/framework/index.html#comment-errata)
 
-![Q-Composition, K-Composition, V-Composition을 정정 전과 후로 비교한 원문 그림](paper-figures/composition-erratum.svg "저자 정정 그림. 위쪽은 기존 결과, 아래쪽은 수정된 결과 · Elhage 외, 2021")
-
-[원문 그림 보기](https://transformer-circuits.pub/2021/framework/index.html#comment-errata)
+![Q-Composition, K-Composition, V-Composition을 정정 전과 후로 비교한 원문 그림](paper-figures/composition-erratum.svg "저자 정정 그림. 위쪽은 기존 결과, 아래쪽은 수정된 결과")
 
 ***
 
@@ -429,7 +427,7 @@ $$
 
 각 단계에서 다음 토큰을 예측한 loss를 비교하면, head를 두 개 거치는 경로까지 추가했을 때 loss가 얼마나 줄었는지 볼 수 있다. 논문의 그림에서 Direct Path는 균등하게 예측할 때보다 loss를 약 1.8 nats 줄였다. 그 위에 head 하나를 거치는 항들을 전부 더했을 때는 5.2 nats, 두 head가 차례로 Value를 전달하는 경로까지 더했을 때는 0.3 nats가 추가로 줄었다. Nats는 자연로그를 사용한 loss의 단위다. 이 모델에서 **2차 V-Composition 경로의 추가 기여가 작았다**는 건 이 차이를 말한다.
 
-![Direct Path, 개별 Attention Head, Virtual Attention Head 순으로 추가했을 때의 손실 개선을 비교한 원문 표](paper-figures/term-importance.svg "경로 차수에 따른 추가 손실 감소 · Elhage 외, 2021")
+![Direct Path, 개별 Attention Head, Virtual Attention Head 순으로 추가했을 때의 손실 개선을 비교한 원문 표](paper-figures/term-importance.svg "경로 차수에 따른 추가 손실 감소")
 
 [원문 그림 보기](https://transformer-circuits.pub/2021/framework/index.html#term-importance-analysis)
 
