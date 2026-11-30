@@ -109,7 +109,7 @@ Attention pattern을 고정하면 각 경로는 선형으로 다룰 수 있다. 
 - 또 다른 이유는, 당시 연구진이 MLP-layer의 작동 원리를 충분히 이해하지 못했기 때문이다.
 저자들은 이를 한계로 인정하며, Attention과 MLP가 함께 있는 실제 모델의 구성(회로)를 이해하는 일을 후속 과제로 남겼다.
 
-아래에서 정리할 수식은 bias와 Layer Normalization 등을 생략한 형태다. 실제 실험 모델은 Residual Stream을 읽을 때 Layer Normalization을 사용하고, Query와 Key를 계산하기 직전에 sinusoidal positional embedding을 더한다. 수식의 단순화와 학습에 사용한 모델의 설정을 구분해두면, 나중에 위치를 찾아가는 Previous-token Head를 이해하기가 쉬워진다. [논문 부록 · Technical Details](https://transformer-circuits.pub/2021/framework/index.html#technical-details)
+아래에서 정리할 수식은 bias와 Layer Normalization 등을 생략한 형태다. 실제 실험 모델은 Residual Stream을 읽을 때 Layer Normalization을 사용하고, Query와 Key를 계산하기 직전에 sinusoidal positional embedding을 더한다. 수식의 단순화와 학습에 사용한 모델의 설정을 구분해두면, 나중에 위치를 찾아가는 Previous-token Head를 이해하기가 쉬워진다.
 
 ### High-Level Architecture
 
@@ -133,7 +133,7 @@ $$
 x^{(\ell+1)} = x^{(\ell)} + \sum_{h\in H_\ell} h(x^{(\ell)})
 $$
 
-구현에서는 각 head의 결과를 이어 붙인 뒤 하나의 출력 행렬을 곱하는 경우가 많다. 이 행렬을 head마다 쓰는 블록으로 나누어 보면, 각 head의 결과에 해당 블록을 곱해 전부 더한 것과 같다. 그래서 위처럼 써 두면 어느 head가 Residual Stream에 어떤 값을 더했는지 따로 따라갈 수 있다. [Attention Heads are Independent and Additive](https://transformer-circuits.pub/2021/framework/index.html#architecture-attn-independent)
+구현에서는 각 head의 결과를 이어 붙인 뒤 하나의 출력 행렬을 곱하는 경우가 많다. 이 행렬을 head마다 쓰는 블록으로 나누어 보면, 각 head의 결과에 해당 블록을 곱해 전부 더한 것과 같다. 그래서 위처럼 써 두면 어느 head가 Residual Stream에 어떤 값을 더했는지 따로 따라갈 수 있다.
 
 Token unembedding은 마지막 residual stream를 토큰별 점수인 logits로 변환한다. 이 점수는 다음에 어떤 토큰이 나올지 예측하는 데 사용된다.
 
@@ -155,13 +155,13 @@ $$
 
 그리고 행렬을 곱했을 때 결과가 작게 나올 수도 있다. 첫 번째 head가 주로 써 넣는 방향을 두 번째 head가 거의 읽지 않는 경우다. 그 방향을 잘 읽는다면, 같은 Residual Stream에 누적되는 여러 값 중에서도 두 head가 서로 주고받는 부분을 찾을 수 있다. 이때 말하는 **부분공간**(subspace)은 모델이 읽거나 쓰는 벡터들의 방향으로 정의된다. 하나의 방향에는 여러 좌표가 함께 들어갈 수 있고, 여러 head가 겹치는 방향을 사용할 수도 있다.
 
-여기서부터 Residual Stream을 보는 관점이 조금 달라진다. 한 위치의 Residual Stream을 꺼내 보면 앞쪽의 연산 결과가 전부 더해져 있다. **어떤 구성요소가 써 넣었고, 어떤 구성요소가 그 방향을 읽었는가**를 물으면 그중 한 경로를 골라낼 수 있다. 뒤에서 나오는 Q-, K-, V-Composition도 결국 두 번째 head가 이 정보를 어느 입력으로 읽는가에 관한 이야기다. [Virtual Weights](https://transformer-circuits.pub/2021/framework/index.html#virtual-weights)
+여기서부터 Residual Stream을 보는 관점이 조금 달라진다. 한 위치의 Residual Stream을 꺼내 보면 앞쪽의 연산 결과가 전부 더해져 있다. **어떤 구성요소가 써 넣었고, 어떤 구성요소가 그 방향을 읽었는가**를 물으면 그중 한 경로를 골라낼 수 있다. 뒤에서 나오는 Q-, K-, V-Composition도 결국 두 번째 head가 이 정보를 어느 입력으로 읽는가에 관한 이야기다.
 
 #### Residual Stream의 좌표 하나를 보면 feature 하나가 보일까?
 
 가령 Residual Stream의 17번째 좌표가 특정 문장에서 유독 크다고 하자. 그러면 이 좌표에 ‘사람 이름’ 같은 기능을 바로 붙여도 될까? 앞에서 정규화를 생략한 것처럼 생각하면, ==**Residual Stream의 좌표계를 회전하고 읽기·쓰기 행렬도 그에 맞춰 바꿔도 같은 연산을 표현할 수 있다.**== 두 head 사이의 연결을 나타내는 $W_IW_O$를 보면, 가운데 새 좌표계로 바꾸는 변환과 원래 좌표계로 되돌리는 변환이 상쇄된다. 우리가 확인할 수 있는 것은 어떤 방향에 쓰인 성분이 뒤쪽 head의 읽기에 들어갔는지다.
 
-논문에서는 그래서 Residual Stream을 한정된 차원의 **통신 통로**로 본다. 앞쪽의 많은 head와 MLP가 다음 층에 전달할 정보를 같은 벡터에 쓴다. 서로 다른 feature가 겹치는 방향에 표현되는 **superposition**이 있으면, 한 좌표의 수치만 보고 그 좌표가 표현하는 내용을 확정하기가 더 어렵다. 저자들이 실제 임베딩과 unembedding의 방향을 PCA로 살펴봤을 때는, 공유하는 성분과 한쪽에 주로 쓰이는 성분이 모두 있었다. 이 관찰을 기억해두면 연결을 찾을 때 왜 **출력 행렬과 입력 행렬을 함께 보는지** 이해하기 쉽다. [Residual Stream과 Subspace](https://transformer-circuits.pub/2021/framework/index.html#residual-comms) · [Privileged Basis와 Bottleneck Activations](https://transformer-circuits.pub/2021/framework/index.html#activation-properties)
+논문에서는 그래서 Residual Stream을 한정된 차원의 **통신 통로**로 본다. 앞쪽의 많은 head와 MLP가 다음 층에 전달할 정보를 같은 벡터에 쓴다. 서로 다른 feature가 겹치는 방향에 표현되는 **superposition**이 있으면, 한 좌표의 수치만 보고 그 좌표가 표현하는 내용을 확정하기가 더 어렵다. 저자들이 실제 임베딩과 unembedding의 방향을 PCA로 살펴봤을 때는, 공유하는 성분과 한쪽에 주로 쓰이는 성분이 모두 있었다. 이 관찰을 기억해두면 연결을 찾을 때 왜 **출력 행렬과 입력 행렬을 함께 보는지** 이해하기 쉽다.
 
 ### Attention Heads as Information Movement
 
@@ -198,9 +198,9 @@ $$
 > [!NOTE] Attention Score, Attention Weight, Logit
 > Attention score $s_{ij}$는 head가 source 후보를 비교하는 값이다. 그 값에 softmax를 적용한 $A_{ij}$는 이미 입력에 있는 토큰을 얼마나 참고할지를 정한다. 마지막 unembedding이 만드는 logit은 어휘에 있는 어떤 토큰을 **다음 토큰**으로 예측할지에 관한 점수다. 셋 다 숫자라서 헷갈리기 쉬운데, 각각 비교하는 대상이 다르다.
 
-여기서 Attention Pattern을 고정해 놓으면, 위의 단순화한 식에서 $h(X)_i$는 $X$의 선형함수가 된다. 원래 모델에서는 $A$도 입력 $X$를 보고 계산한다. 뒤에서 logit이 어떻게 만들어졌는지 따라갈 때는 $A$를 이미 얻은 값으로 놓고, head가 왜 그 위치를 봤는지 알고 싶을 때는 $A$가 나오는 QK 식을 다시 열어 보면 된다. [Attention Heads as Information Movement](https://transformer-circuits.pub/2021/framework/index.html#architecture-attn-as-movement)
+여기서 Attention Pattern을 고정해 놓으면, 위의 단순화한 식에서 $h(X)_i$는 $X$의 선형함수가 된다. 원래 모델에서는 $A$도 입력 $X$를 보고 계산한다. 뒤에서 logit이 어떻게 만들어졌는지 따라갈 때는 $A$를 이미 얻은 값으로 놓고, head가 왜 그 위치를 봤는지 알고 싶을 때는 $A$가 나오는 QK 식을 다시 열어 보면 된다.
 
-이 관점에서 $Q$, $K$, $V$는 내부 계산의 중간값이다. 예를 들어 각 Query를 가역 행렬 $R$로 바꾼 뒤 Key에는 $R^{-\top}$를 적용하면 두 벡터의 내적은 그대로다. 같은 기능을 하는 두 표현에서 Query의 특정 좌표값이 달라질 수 있다는 뜻이다. 논문에서 $W_Q^\top W_K$와 $W_OW_V$를 묶어서 보는 이유가 여기에 있다. **Attention map은 위치에 관한 증거**, **펼쳐 쓴 OV는 어떤 후보의 logit을 바꿀 수 있는지에 관한 증거**다. 두 가지 증거를 실제 입력에서 함께 확인해야 회로를 설명할 수 있다. [Observations about Attention Heads](https://transformer-circuits.pub/2021/framework/index.html#observations-about-attention-heads)
+이 관점에서 $Q$, $K$, $V$는 내부 계산의 중간값이다. 예를 들어 각 Query를 가역 행렬 $R$로 바꾼 뒤 Key에는 $R^{-\top}$를 적용하면 두 벡터의 내적은 그대로다. 같은 기능을 하는 두 표현에서 Query의 특정 좌표값이 달라질 수 있다는 뜻이다. 논문에서 $W_Q^\top W_K$와 $W_OW_V$를 묶어서 보는 이유가 여기에 있다. **Attention map은 위치에 관한 증거**, **펼쳐 쓴 OV는 어떤 후보의 logit을 바꿀 수 있는지에 관한 증거**다. 두 가지 증거를 실제 입력에서 함께 확인해야 회로를 설명할 수 있다.
 
 ***
 
@@ -216,7 +216,7 @@ $$
 
 $W_UW_E$에서 토큰 $t_i$에 해당하는 **열 하나**를 꺼내면 그게 곧 $i$번 위치의 logit 벡터다. 같은 토큰을 입력하면 이전 문장이 어떻게 생겼든 같은 열을 꺼내게 된다. 가령 두 문장이 서로 다른 내용으로 시작했더라도 마지막 토큰이 둘 다 `New`라면, 이 모델은 동일한 다음 토큰 분포를 내놓는다. 학습할 때 이용할 수 있는 정보가 현재 토큰 하나뿐이므로, 이 행렬은 **bigram**, 즉 $p(t_{i+1}\mid t_i)$를 근사하는 데 쓰인다. 실제 확률은 열의 logit에 softmax를 적용해 구한다.
 
-0-layer를 따로 살펴본 이유는 1층이나 2층에서도 이 항을 다시 만나기 때문이다. Token embedding은 각 층의 출력을 더하는 동안 Residual Stream을 따라 마지막까지 전달된다. 따라서 앞에서 단순화한 모델을 전개하면 $W_UW_E$가 계속 남는다. 논문에서는 이 경로를 **Direct Path**라고 부른다. [Zero-Layer Transformers](https://transformer-circuits.pub/2021/framework/index.html#zero-layer-transformers)
+0-layer를 따로 살펴본 이유는 1층이나 2층에서도 이 항을 다시 만나기 때문이다. Token embedding은 각 층의 출력을 더하는 동안 Residual Stream을 따라 마지막까지 전달된다. 따라서 앞에서 단순화한 모델을 전개하면 $W_UW_E$가 계속 남는다. 논문에서는 이 경로를 **Direct Path**라고 부른다.
 
 ***
 
@@ -242,7 +242,7 @@ $$
 
 앞 항은 현재 토큰이 Direct Path를 타고 만든 점수다. 뒤 항은 각 head가 문맥에서 읽은 토큰이 그 head를 타고 만든 점수다. 특정 후보 토큰 $C$에 대한 logit을 보고 있다면 $z_i$ 전체를 볼 필요도 없다. 이 식에서 $C$에 해당하는 성분을 읽고, 관심 있는 head와 source 위치의 항이 그 성분에 얼마를 더했는지 보면 된다.
 
-이게 **Path Expansion**이다. 층 단위로 계산하던 식을, 입력에서 최종 logit까지 이어지는 경로 단위로 다시 적었다. 두 번째 층을 추가하면 head 두 개를 차례로 거치는 항이 생긴다. [The Path Expansion Trick](https://transformer-circuits.pub/2021/framework/index.html#onel-path-expansion)
+이게 **Path Expansion**이다. 층 단위로 계산하던 식을, 입력에서 최종 logit까지 이어지는 경로 단위로 다시 적었다. 두 번째 층을 추가하면 head 두 개를 차례로 거치는 항이 생긴다.
 
 ### QK와 OV를 토큰 단위로 펼쳐보기
 
@@ -266,7 +266,7 @@ $$
 2. $A$를 참고했을 때 $C$의 logit이 어느 방향으로 움직이는지는 $C_{OV}^h$의 $(C,A)$ 항을 보면 된다.
 3. 이 source 하나가 $C$의 logit에 더한 값은 두 번째 항에 실제 attention weight를 곱한 값이다. 예를 들어 weight가 $0.6$이고 OV 항이 $+2$라면, 이 경로의 기여는 $+1.2$ logit이다. 다른 경로의 결과까지 합쳐야 최종 예측을 알 수 있다.
 
-여기서 한 번 구한 $C_{QK}^h$와 $C_{OV}^h$는 모델을 새로 실행하지 않아도 가중치로 계산할 수 있다. 그리고 어떤 문장 안에서 그 회로가 실제로 얼마나 작동했는지는 해당 문장의 Attention Pattern까지 살펴보면 된다. [Splitting Attention Head Terms into Circuits](https://transformer-circuits.pub/2021/framework/index.html#splitting-attention-head-terms-into-circuits)
+여기서 한 번 구한 $C_{QK}^h$와 $C_{OV}^h$는 모델을 새로 실행하지 않아도 가중치로 계산할 수 있다. 그리고 어떤 문장 안에서 그 회로가 실제로 얼마나 작동했는지는 해당 문장의 Attention Pattern까지 살펴보면 된다.
 
 ### Interpretation as Skip-Trigrams
 
@@ -274,7 +274,7 @@ $$
 
 논문에서는 Python 함수 선언과 관련된 예가 나온다. `def`가 앞에 있고 현재 위치가 `(`일 때 다음 토큰으로 `self`를 밀어주는 패턴이다. 어떤 head를 조사해서 QK 쪽에서는 `(`에서 문맥 앞쪽의 `def`를 찾고, OV 쪽에서는 `def`를 읽은 결과 `self`의 logit이 올라가는 것을 발견하면, 이 조합을 가중치 수준에서 설명할 수 있다. 실제 Python의 문법이나 해당 함수가 어떤 클래스에 속하는지까지 이해했다고 보기는 어렵지만, 어떤 조건에서 `self` 쪽으로 예측이 기우는지는 꽤 구체적으로 설명할 수 있다.
 
-또 하나 재미있는 예가 **토큰화**(tokenization)다. 논문의 모델에서는 앞에 공백이 붙은 `" Ralph"`가 한 토큰으로 들어갈 수 있는데, 공백 없는 `"Ralph"`는 `"R"`과 `"alph"`로 나뉠 수 있다. 이때 현재 `"R"`에서 앞에 나온 `" Ralph"`를 찾아, OV 쪽에서 `"alph"`의 logit을 올리는 head가 있다. 한 층에서도 문맥에 앞서 등장한 정보를 이용한다는 점에서 초보적인 In-Context Learning의 예로 볼 수 있다. 이 회로는 학습 중 익힌 구체적인 조각의 관계를 활용한다. [원문 그림 · Copying과 토큰화 예시](https://transformer-circuits.pub/2021/framework/index.html#copying--primitive-in-context-learning)
+또 하나 재미있는 예가 **토큰화**(tokenization)다. 논문의 모델에서는 앞에 공백이 붙은 `" Ralph"`가 한 토큰으로 들어갈 수 있는데, 공백 없는 `"Ralph"`는 `"R"`과 `"alph"`로 나뉠 수 있다. 이때 현재 `"R"`에서 앞에 나온 `" Ralph"`를 찾아, OV 쪽에서 `"alph"`의 logit을 올리는 head가 있다. 한 층에서도 문맥에 앞서 등장한 정보를 이용한다는 점에서 초보적인 In-Context Learning의 예로 볼 수 있다. 이 회로는 학습 중 익힌 구체적인 조각의 관계를 활용한다.
 
 여기서 같은 방식 때문에 생기는 문제도 있다. 한 head가 `keep … in mind`와 `keep … at bay`를 모두 지원한다고 해보자. `in`과 `at`이 모두 앞의 `keep`을 찾아가고, `keep`을 찾았을 때 OV가 `mind`와 `bay`를 둘 다 밀어준다면, 이 head만 놓고 볼 때 `keep … in bay`나 `keep … at mind`도 밀어줄 수 있다. QK와 OV가 source를 기준으로 분리되어 있어서 생기는 교차 조합이다. 다른 head나 Direct Path가 이 점수를 다시 바꿀 수 있으므로, 모델이 그 표현을 실제로 생성한다는 뜻까지는 아니다.
 
@@ -282,11 +282,11 @@ $$
 
 [원문 그림 보기](https://transformer-circuits.pub/2021/framework/index.html#skip-trigram-bugs)
 
-가중치를 펼쳐 본 덕분에 이런 실패를 구체적으로 물어볼 수 있게 된다. QK가 잘못된 source를 골랐는지, OV가 가져온 정보로 원치 않는 후보까지 밀어줬는지, 아니면 다른 경로가 수정해 주던 예측인지 각각 살펴볼 수 있다. [Interpretation as Skip-Trigrams](https://transformer-circuits.pub/2021/framework/index.html#interpretation-as-skip-trigrams) · [Skip-Trigram Bugs](https://transformer-circuits.pub/2021/framework/index.html#skip-trigram-bugs)
+가중치를 펼쳐 본 덕분에 이런 실패를 구체적으로 물어볼 수 있게 된다. QK가 잘못된 source를 골랐는지, OV가 가져온 정보로 원치 않는 후보까지 밀어줬는지, 아니면 다른 경로가 수정해 주던 예측인지 각각 살펴볼 수 있다.
 
 #### 토큰의 종류를 보는 Head, 위치를 보는 Head
 
-지금까지는 어느 토큰인지에 초점을 맞췄다. 실제 one-layer 모델의 그림을 보면 현재 위치나 한 칸 이전 위치를 유독 많이 보는 head도 있다. 이런 패턴은 `def`나 `Ralph` 같은 내용이 달라져도 반복될 수 있다. 논문의 설정처럼 sinusoidal positional embedding이 Query와 Key로 전달되면, 위상이 일정하게 움직이는 성질을 이용해 특정 상대 위치에 높은 점수를 주는 행렬을 만들 수 있다. 이 설명은 위치에 따른 패턴이 어떻게 구현될 수 있는지 보여준다. 한 head가 실제로 그 연산을 썼는지 확인하려면 **입력 토큰을 바꿔도 같은 위치 관계를 따라가는지**를 보고, 해당 QK 가중치를 따로 분석해야 한다. 이때 **한 칸 전을 보는 head**가 뒤에서 Induction 회로의 첫 단계를 맡는다. [원문 그림 · Primarily Positional Attention Heads](https://transformer-circuits.pub/2021/framework/index.html#primarily-positional-attention-heads)
+지금까지는 어느 토큰인지에 초점을 맞췄다. 실제 one-layer 모델의 그림을 보면 현재 위치나 한 칸 이전 위치를 유독 많이 보는 head도 있다. 이런 패턴은 `def`나 `Ralph` 같은 내용이 달라져도 반복될 수 있다. 논문의 설정처럼 sinusoidal positional embedding이 Query와 Key로 전달되면, 위상이 일정하게 움직이는 성질을 이용해 특정 상대 위치에 높은 점수를 주는 행렬을 만들 수 있다. 이 설명은 위치에 따른 패턴이 어떻게 구현될 수 있는지 보여준다. 한 head가 실제로 그 연산을 썼는지 확인하려면 **입력 토큰을 바꿔도 같은 위치 관계를 따라가는지**를 보고, 해당 QK 가중치를 따로 분석해야 한다. 이때 **한 칸 전을 보는 head**가 뒤에서 Induction 회로의 첫 단계를 맡는다.
 
 ### 그러면 1-layer는 다 이해한 걸까?
 
@@ -296,7 +296,7 @@ $$
 
 $W_{OV}$에 SVD를 적용해서 $W_{OV}=U\Sigma V^\top$로 쓴다고 하자. $V^\top x_j$는 source 벡터에 어떤 방향의 성분이 있는지 읽는다. $\Sigma$는 성분별 크기를 조절하고, $U$가 이를 목적지의 Residual Stream에 쓰이는 방향으로 변환한다. **오른쪽 singular vector는 읽는 방향**, **왼쪽 singular vector는 쓰는 방향**이다. 주어진 방향으로 얼마나 잘 옮기는지를 singular value로 나타낼 수 있다.
 
-위 그림은 OV가 Residual Stream 안에서 어떻게 작동하는지에 대한 것이다. 토큰까지 펼친 행렬에서는 예를 들어 한 head가 사람 이름을 `by` 뒤에서, 장소 이름을 `from` 뒤에서 복사하는 것처럼 항들이 묶여 보이기도 한다. 큰 표에서 먼저 볼 패턴을 찾는 데 도움이 된다. 큰 singular value는 특정 방향의 효과가 강하다는 뜻이다. **읽은 방향과 쓰는 방향이 같은지** 알려면 두 방향의 관계까지 봐야 한다. [원문 · OV의 읽기와 쓰기 부분공간](https://transformer-circuits.pub/2021/framework/index.html#observations-about-attention-heads) · [행렬 요약과 실제 예시](https://transformer-circuits.pub/2021/framework/index.html#summarizing-ovqk-matrices)
+위 그림은 OV가 Residual Stream 안에서 어떻게 작동하는지에 대한 것이다. 토큰까지 펼친 행렬에서는 예를 들어 한 head가 사람 이름을 `by` 뒤에서, 장소 이름을 `from` 뒤에서 복사하는 것처럼 항들이 묶여 보이기도 한다. 큰 표에서 먼저 볼 패턴을 찾는 데 도움이 된다. 큰 singular value는 특정 방향의 효과가 강하다는 뜻이다. **읽은 방향과 쓰는 방향이 같은지** 알려면 두 방향의 관계까지 봐야 한다.
 
 #### Copying Head를 찾는 세 가지 단서
 
@@ -310,9 +310,9 @@ $W_{OV}$에 SVD를 적용해서 $W_{OV}=U\Sigma V^\top$로 쓴다고 하자. $V^
 
 [원문 그림 보기](https://transformer-circuits.pub/2021/framework/index.html#copying-matrix)
 
-이 세 단서는 같은 질문의 다른 부분을 보고 있다. 예를 들어 고유벡터가 서로 직교하지 않으면 양의 eigenvalue들이 있어도 어떤 개별 토큰의 대각선 값은 음수가 될 수 있다. ==**Eigenvalue는 회로 후보를 좁히고, 토큰별 점수와 실제 문맥은 그 후보가 어떻게 작동하는지를 보여준다.**== 이 기준은 뒤에서 Induction Head 후보를 찾을 때에도 그대로 등장한다. [원문 그림 · Eigenvalue 분포와 Copying 통계](https://transformer-circuits.pub/2021/framework/index.html#copying-matrix)
+이 세 단서는 같은 질문의 다른 부분을 보고 있다. 예를 들어 고유벡터가 서로 직교하지 않으면 양의 eigenvalue들이 있어도 어떤 개별 토큰의 대각선 값은 음수가 될 수 있다. ==**Eigenvalue는 회로 후보를 좁히고, 토큰별 점수와 실제 문맥은 그 후보가 어떻게 작동하는지를 보여준다.**== 이 기준은 뒤에서 Induction Head 후보를 찾을 때에도 그대로 등장한다.
 
-그래서 1-layer 분석에서 얻은 건 찾고 싶은 행동이 있을 때 **어느 행렬의 어느 항을 볼지** 알려주는 방법이다. 행렬에서 찾은 패턴이 특정 입력의 최종 예측에 얼마나 기여했는지까지 보려면, 그 문맥에서 여러 head가 만든 결과를 함께 계산해야 한다. [Summarizing OV/QK Matrices](https://transformer-circuits.pub/2021/framework/index.html#summarizing-ovqk-matrices)
+그래서 1-layer 분석에서 얻은 건 찾고 싶은 행동이 있을 때 **어느 행렬의 어느 항을 볼지** 알려주는 방법이다. 행렬에서 찾은 패턴이 특정 입력의 최종 예측에 얼마나 기여했는지까지 보려면, 그 문맥에서 여러 head가 만든 결과를 함께 계산해야 한다.
 
 ***
 
@@ -328,7 +328,7 @@ $W_{OV}$에 SVD를 적용해서 $W_{OV}=U\Sigma V^\top$로 쓴다고 하자. $V^
 | K-Composition | source 위치에서 만드는 Key | 어느 위치가 지금의 Query와 맞는지 |
 | V-Composition | source 위치에서 만드는 Value | 그 위치에서 어떤 정보를 가져오는지 |
 
-이때 앞쪽 head가 써 놓은 성분의 일부를 두 번째 층의 Query, Key 또는 Value가 읽는다. Key로 읽는 경우를 예로 들면, 앞에서 $W_I^{(2)}W_O^{(1)}$이라고 써 둔 Virtual Weight가 $W_K^{(2)}W_O^{(1)}$이 된다. [Three Kinds of Composition](https://transformer-circuits.pub/2021/framework/index.html#three-kinds-of-composition)
+이때 앞쪽 head가 써 놓은 성분의 일부를 두 번째 층의 Query, Key 또는 Value가 읽는다. Key로 읽는 경우를 예로 들면, 앞에서 $W_I^{(2)}W_O^{(1)}$이라고 써 둔 Virtual Weight가 $W_K^{(2)}W_O^{(1)}$이 된다.
 
 저자들은 먼저 해당 회로를 구성할 만한 head를 찾기 위해 **Composition Score**를 계산한다. K-Composition에서는 앞 head의 $W_{OV}^{(1)}$과 뒤 head의 $W_{QK}^{(2)}$를 곱한 뒤, 두 행렬의 크기로 나눠 비교한다. 여기서 $\lVert\cdot\rVert_F$는 Frobenius norm이다.
 
@@ -337,7 +337,7 @@ $$
      {\lVert W_{QK}^{(2)}\rVert_F\,\lVert W_{OV}^{(1)}\rVert_F}
 $$
 
-이 점수가 크면 앞쪽 head가 쓰는 성분을 뒤쪽 head의 Key 쪽이 읽어서 attention score에 보탤 수 있다는 단서다. 같은 크기의 무작위 행렬에서도 우연한 정렬이 생길 수 있어, 원문의 그림은 무작위 행렬로 계산한 기준과 비교한다. 실제 입력에서 그 통로가 쓰이는지는 Attention Pattern과 logit 효과를 함께 확인한다. 아래 Induction Head 절의 정정 설명까지 같이 보는 것이 좋다. [원문 그림 · 두 층 사이의 Composition 점수](https://transformer-circuits.pub/2021/framework/index.html#analyzing-a-two-layer-model)
+이 점수가 크면 앞쪽 head가 쓰는 성분을 뒤쪽 head의 Key 쪽이 읽어서 attention score에 보탤 수 있다는 단서다. 같은 크기의 무작위 행렬에서도 우연한 정렬이 생길 수 있어, 원문의 그림은 무작위 행렬로 계산한 기준과 비교한다. 실제 입력에서 그 통로가 쓰이는지는 Attention Pattern과 logit 효과를 함께 확인한다. 아래 Induction Head 절의 정정 설명까지 같이 보는 것이 좋다.
 
 ### Path Expansion of Attention Scores
 
@@ -353,7 +353,7 @@ $$
 \end{aligned}
 $$
 
-두 번째 줄은 Query 쪽에서 앞층의 출력을 읽고, 세 번째 줄은 Key 쪽에서 앞층의 출력을 읽는 항이다. 마지막에는 양쪽이 모두 첫 번째 층의 결과인 항도 나온다. 이 중 **세 번째 줄**을 특히 기억해두면 좋다. Induction Head에서는 현재 토큰의 임베딩을 바탕으로 만든 Query가, 앞층이 source 위치에 옮겨 둔 정보를 Key에서 찾는 것이 중요하다. [Path Expansion of Attention Scores](https://transformer-circuits.pub/2021/framework/index.html#path-expansion-of-attention-scores-qk-circuit)
+두 번째 줄은 Query 쪽에서 앞층의 출력을 읽고, 세 번째 줄은 Key 쪽에서 앞층의 출력을 읽는 항이다. 마지막에는 양쪽이 모두 첫 번째 층의 결과인 항도 나온다. 이 중 **세 번째 줄**을 특히 기억해두면 좋다. Induction Head에서는 현재 토큰의 임베딩을 바탕으로 만든 Query가, 앞층이 source 위치에 옮겨 둔 정보를 Key에서 찾는 것이 중요하다.
 
 ### Path Expansion of Logits와 Virtual Attention Heads
 
@@ -366,7 +366,7 @@ $$
 
 예를 들어 두 head가 각각 바로 이전 위치를 읽는다면, 그 둘을 차례로 거친 경로에서는 두 칸 앞의 정보를 현재 위치까지 옮길 수 있다. 첫 head가 옮겨 놓은 것을 둘째 head가 **Value**로 읽기 때문이다. 논문에서는 이렇게 두 번의 정보 이동을 한 번으로 묶어 쓴 항에 **Virtual Attention Head**라는 이름을 붙인다.
 
-여기서 Virtual Weight와 Virtual Attention Head를 처음 읽을 때 조금 헷갈릴 수 있다. Virtual Weight는 어느 입력으로 읽든 앞쪽 출력과 뒤쪽 입력을 잇는 행렬 곱을 말한다. Virtual Attention Head는 그중에서도 **V-Composition으로 이어진 정보 이동 전체**를 묶어 쓴 항이다. Q- 또는 K-Composition은 이미 계산해 놓은 $A$에 영향을 주기 때문에, logit 전개에서 이와 같은 별도의 OV 경로로 나타나지 않는다. [Virtual Attention Heads](https://transformer-circuits.pub/2021/framework/index.html#virtual-attention-heads)
+여기서 Virtual Weight와 Virtual Attention Head를 처음 읽을 때 조금 헷갈릴 수 있다. Virtual Weight는 어느 입력으로 읽든 앞쪽 출력과 뒤쪽 입력을 잇는 행렬 곱을 말한다. Virtual Attention Head는 그중에서도 **V-Composition으로 이어진 정보 이동 전체**를 묶어 쓴 항이다. Q- 또는 K-Composition은 이미 계산해 놓은 $A$에 영향을 주기 때문에, logit 전개에서 이와 같은 별도의 OV 경로로 나타나지 않는다.
 
 ***
 
@@ -382,7 +382,7 @@ $$
 2. **두 번째 층의 Induction Head에서 QK Circuit.** 현재 $A$를 바탕으로 Query를 만든다. 앞쪽 $B$ 위치의 Key를 만들 때는 첫 번째 head가 그 위치에 써 놓은 $A$의 정보를 읽는다. 그 결과 현재의 $A$와 앞쪽 $B$ 위치에 옮겨 둔 $A$ 정보가 맞아떨어지면, 현재 위치에서 앞쪽 $B$ 위치로 주는 attention score가 올라간다. 이 부분이 **K-Composition**이다.
 3. **같은 Induction Head에서 OV Circuit.** 실제로 attention을 준 위치에는 $B$의 정보가 있다. 복사 성질을 가진 OV Circuit이 그 정보를 읽고, 최종적으로 다음 토큰 후보 $B$의 logit을 올린다.
 
-내가 이 부분에서 먼저 확인하고 싶었던 것은 **어느 위치에 무엇이 있는지**였다. 첫 번째 층이 끝난 뒤, 이전 $B$의 위치에는 ‘이 위치의 토큰은 $B$다’에 해당하는 정보와 ‘바로 앞에 $A$가 나왔다’에 해당하는 정보가 같이 있다. 앞의 것은 OV에서 활용하고, 뒤의 것은 QK에서 활용한다. ==**같은 위치에서 한쪽은 찾기 위한 정보를, 다른 쪽은 예측에 쓸 정보를 읽는다.**== [원문 그림 · Position Shift와 Induction Head](https://transformer-circuits.pub/2021/framework/index.html#how-induction-heads-work)
+내가 이 부분에서 먼저 확인하고 싶었던 것은 **어느 위치에 무엇이 있는지**였다. 첫 번째 층이 끝난 뒤, 이전 $B$의 위치에는 ‘이 위치의 토큰은 $B$다’에 해당하는 정보와 ‘바로 앞에 $A$가 나왔다’에 해당하는 정보가 같이 있다. 앞의 것은 OV에서 활용하고, 뒤의 것은 QK에서 활용한다. ==**같은 위치에서 한쪽은 찾기 위한 정보를, 다른 쪽은 예측에 쓸 정보를 읽는다.**==
 
 ![Potters와 Dursley 예시에서 Key, Query, attention으로 옮긴 정보와 logit 기여가 표시된 그림](paper-figures/induction-mechanism.svg "더 큰 모델에서 관찰한 Induction Head의 두 사례")
 
@@ -391,7 +391,7 @@ $$
 > [!NOTE] 간단한 예시
 > 입력으로 `[라][무] … [라]`가 주어졌다고 하자. 괄호 하나는 토큰 하나라고 가정한다. 마지막 `[라]`가 첫 번째 `[라]`에 attention을 주는 장면을 상상하기 쉽다. 실제로 이 회로에서는 첫 번째 head가 `[무]` 위치에 이전 토큰 `[라]`의 정보를 미리 써 둔다. 두 번째 head는 그 정보를 Key로 읽어 `[무]` 위치를 찾고, 그 위치에 있던 `[무]`의 점수를 올린다.
 
-앞에서 봤던 1-layer 모델도 복사를 할 수 있었다. 이를 $[B]\ldots[A]\rightarrow[B]$라고 적어보면, 현재 $A$에서 앞의 $B$를 찾아가는 데에는 학습된 $A$와 $B$의 관계가 들어간다. 반면 2-layer의 이 회로에서는 **문맥 안에서** $A$ **뒤에 뭐가 왔는지**가 답의 후보를 정한다. 같은 현재 토큰 $A$에서도 입력을 $[A][D]\ldots[A]$로 바꾸면 이전 사례에 맞춰 $D$를 밀어줄 수 있다. 가중치를 업데이트하지 않고 입력 안의 사례를 활용한다는 의미에서, 저자들은 이를 In-Context Learning의 한 메커니즘으로 본다. [Induction Heads](https://transformer-circuits.pub/2021/framework/index.html#induction-heads) · [How Induction Heads Work](https://transformer-circuits.pub/2021/framework/index.html#how-induction-heads-work)
+앞에서 봤던 1-layer 모델도 복사를 할 수 있었다. 이를 $[B]\ldots[A]\rightarrow[B]$라고 적어보면, 현재 $A$에서 앞의 $B$를 찾아가는 데에는 학습된 $A$와 $B$의 관계가 들어간다. 반면 2-layer의 이 회로에서는 **문맥 안에서** $A$ **뒤에 뭐가 왔는지**가 답의 후보를 정한다. 같은 현재 토큰 $A$에서도 입력을 $[A][D]\ldots[A]$로 바꾸면 이전 사례에 맞춰 $D$를 밀어줄 수 있다. 가중치를 업데이트하지 않고 입력 안의 사례를 활용한다는 의미에서, 저자들은 이를 In-Context Learning의 한 메커니즘으로 본다.
 
 ### 저자들은 이 설명을 어떻게 확인했을까?
 
@@ -405,9 +405,9 @@ $$
 
 [원문 그림 보기](https://transformer-circuits.pub/2021/framework/index.html#checking-the-mechanistic-theory)
 
-반복 입력은 원문에서 head와 토큰을 직접 선택해 볼 수 있다. 앞에서 나온 같은 토큰의 바로 다음 위치로 시선이 이어지는지 먼저 확인해 보면 좋다. 반복 구간 사이의 비스듬한 띠가 한 칸 밀려 나타나는 이유다. 원문 실험의 `<START>`에서 대기하는 head가 강한 attention weight를 보일 때도, 그 위치의 Value 크기를 곱하면 실제로 이동하는 벡터가 작은 경우를 구별할 수 있다. [원문 인터랙티브 그림 · 무작위 토큰 반복](https://transformer-circuits.pub/2021/framework/index.html#Paper1_AttentionMulti_333e578) · [원문 인터랙티브 그림 · 일반 텍스트](https://transformer-circuits.pub/2021/framework/index.html#Paper1_AttentionMulti_4749b2c)
+반복 입력은 원문에서 head와 토큰을 직접 선택해 볼 수 있다. 앞에서 나온 같은 토큰의 바로 다음 위치로 시선이 이어지는지 먼저 확인해 보면 좋다. 반복 구간 사이의 비스듬한 띠가 한 칸 밀려 나타나는 이유다. 원문 실험의 `<START>`에서 대기하는 head가 강한 attention weight를 보일 때도, 그 위치의 Value 크기를 곱하면 실제로 이동하는 벡터가 작은 경우를 구별할 수 있다.
 
-한 가지 읽을 때 주의할 점이 있다. 원문에 있는 Q/K/V-Composition 그림은 행렬 곱의 Frobenius norm을 계산하는 과정에 오류가 있어서 저자들이 뒤에 정정했다. 수정된 그림에서도 Previous-token Head의 K-Composition은 중요하게 남았다. 추가로 두 Induction Head가 직전의 여러 토큰을 참고하는 다른 head와도 연결되는 것이 보인다. 위의 $[A][B]\ldots[A]$ 예시를 최소 회로로 잡아 두면, 수정된 그림에서 여기에 어떤 경로가 더 붙었는지 살펴볼 수 있다. [분석에 사용된 시각화](https://transformer-circuits.pub/2021/framework/index.html#analyzing-a-two-layer-model) · [저자 정정 및 수정된 그림](https://transformer-circuits.pub/2021/framework/index.html#comment-errata)
+한 가지 읽을 때 주의할 점이 있다. 원문에 있는 Q/K/V-Composition 그림은 행렬 곱의 Frobenius norm을 계산하는 과정에 오류가 있어서 저자들이 뒤에 정정했다. 수정된 그림에서도 Previous-token Head의 K-Composition은 중요하게 남았다. 추가로 두 Induction Head가 직전의 여러 토큰을 참고하는 다른 head와도 연결되는 것이 보인다. 위의 $[A][B]\ldots[A]$ 예시를 최소 회로로 잡아 두면, 수정된 그림에서 여기에 어떤 경로가 더 붙었는지 살펴볼 수 있다.
 
 ![Q-Composition, K-Composition, V-Composition을 정정 전과 후로 비교한 원문 그림](paper-figures/composition-erratum.svg "저자 정정 그림. 위쪽은 기존 결과, 아래쪽은 수정된 결과")
 
@@ -431,7 +431,7 @@ $$
 
 [원문 그림 보기](https://transformer-circuits.pub/2021/framework/index.html#term-importance-analysis)
 
-두 번째 층의 head가 여전히 이전에 본 $B$를 잘 찾아간다. ==**실험을 시작하기 전에 K-Composition이 반영된 Attention Pattern을 이미 고정했다.**== 실험 내내 두 번째 층의 head는 원래 모델이 골랐던 위치를 보고 있었다. 그러므로 이 실험에서 loss 차이가 작다는 결과는 **OV를 두 번 거치는 경로의 추가 기여**에 관한 것이다. 앞쪽 head가 뒤쪽 head에게 어디를 봐야 하는지 알려준 효과를 측정하려면, 같은 입력에서 **그 head가 Key 경로에 써 넣은 성분을 바꾸고 Attention Pattern을 다시 계산**하는 개입이 필요하다. [원문 두 그래프 · Term Importance Analysis](https://transformer-circuits.pub/2021/framework/index.html#term-importance-analysis)
+두 번째 층의 head가 여전히 이전에 본 $B$를 잘 찾아간다. ==**실험을 시작하기 전에 K-Composition이 반영된 Attention Pattern을 이미 고정했다.**== 실험 내내 두 번째 층의 head는 원래 모델이 골랐던 위치를 보고 있었다. 그러므로 이 실험에서 loss 차이가 작다는 결과는 **OV를 두 번 거치는 경로의 추가 기여**에 관한 것이다. 앞쪽 head가 뒤쪽 head에게 어디를 봐야 하는지 알려준 효과를 측정하려면, 같은 입력에서 **그 head가 Key 경로에 써 넣은 성분을 바꾸고 Attention Pattern을 다시 계산**하는 개입이 필요하다.
 
 저자들은 1차 항을 층별로 나눈 그래프도 보여준다. 이 모델에서 Direct Path와 2층 head의 항이 이미 들어 있을 때 1층의 1차 항을 추가한 개선량은 약 0.05 nats였다. Direct Path만 들어 있을 때는 1층 항의 개선량이 약 1.3 nats였다. 이렇게 **무엇을 이미 포함했는지에 따라 달라지는 숫자**를 층 전체의 중요도 순위처럼 읽으면, 1층이 만들어 준 K-Composition까지 작다고 착각하기 쉽다. 실험을 읽을 때는 비교한 두 조건과 고정한 값을 같이 적어두는 것이 좋다.
 
@@ -443,15 +443,15 @@ $$
 
 0-layer에서는 현재 토큰의 임베딩이 바로 logit으로 연결됐다. 1-layer에서는 앞의 토큰을 읽어서 지금 예측을 바꾸는 경로가 새로 생겼다. 2-layer의 최소 Induction 회로에서는 첫 층의 head가 앞 토큰 정보를 옮겨 둔 덕분에, 두 번째 층의 head가 **어느 위치를 읽을지 결정하는 방식 자체**가 바뀌었다. 나는 이 마지막 차이가 이 논문에서 제일 오래 남는 부분이라고 생각한다. 첫 번째 head만 떼어 놓고 보면 바로 앞 토큰을 옮기는 단순한 일인데, 그 결과를 두 번째 head가 Key로 읽었을 때 입력 안에서 패턴을 찾아 이어가는 계산이 된다.
 
-물론 실제 규모의 Transformer에서 같은 방식으로 모든 경로를 전개해서 확인하기는 어렵다. 여기서는 MLP를 제거했고, 가짓수가 적은 작은 모델을 중심으로 분석했다. 층이 많아지면 가능한 경로도 빠르게 늘어난다. 또 실제 모델의 Layer Normalization에는 입력에 따라 바뀌는 스케일이 있어, Attention Pattern만 고정했다고 단순화한 식처럼 모든 경로를 하나의 고정된 선형식으로 비교할 수는 없다. 이 논문의 장점은 어떤 패턴을 설명하고 싶을 때부터 출발점을 좁힐 수 있는 데에 있다고 본다. [Where Does This Leave Us?](https://transformer-circuits.pub/2021/framework/index.html#where-does-this-leave-us) · [Handling Layer Normalization](https://transformer-circuits.pub/2021/framework/index.html#handling-layer-normalization)
+물론 실제 규모의 Transformer에서 같은 방식으로 모든 경로를 전개해서 확인하기는 어렵다. 여기서는 MLP를 제거했고, 가짓수가 적은 작은 모델을 중심으로 분석했다. 층이 많아지면 가능한 경로도 빠르게 늘어난다. 또 실제 모델의 Layer Normalization에는 입력에 따라 바뀌는 스케일이 있어, Attention Pattern만 고정했다고 단순화한 식처럼 모든 경로를 하나의 고정된 선형식으로 비교할 수는 없다. 이 논문의 장점은 어떤 패턴을 설명하고 싶을 때부터 출발점을 좁힐 수 있는 데에 있다고 본다.
 
 ### Attention-only 밖으로 나가면
 
 논문 부록에는 MLP가 들어왔을 때도 살펴볼 수 있는 지점이 나온다. **MLP에 들어가기 전의 값**은 Residual Stream에 입력 행렬을 곱해서 얻는다. 앞선 attention 경로를 전개하고 이 입력 행렬까지 곱하면, 어느 head가 옮긴 토큰의 정보가 어떤 neuron의 **pre-activation**에 기여했는지 볼 수 있다. MLP의 활성화 함수인 GeLU를 통과하면 입력 변화에 대한 출력 변화는 비선형이다. 그래서 실제로 어떤 입력에서 neuron이 활성화되는지 관찰하고, 그 결과가 어느 방향으로 다시 Residual Stream에 써지는지 확인해야 한다.
 
-여기서는 ‘neuron 하나가 개념 하나를 표현할 것’이라고 가정하기가 어렵다. 원문 저자도 여러 입력에 대한 가설을 만들기까지가 MLP에서 특히 힘들었다고 적었다. 나중에 같은 연구진은 **토큰 단위 행렬에서 찾던 복사나 매칭을 feature 방향 사이의 관계로 옮겨 볼 수 있다**고 이 작업을 다시 설명했다. 두 글을 같이 읽으면 왜 2021년 글이 토큰과 eigenvalue부터 봤는지 이해하기 쉽다. 당시 가중치에서 바로 계산할 수 있는 구체적인 대상을 골라서, 먼저 확인해 볼 수 있는 회로 가설을 세운 것이다. [원문 부록 · MLP Layers](https://transformer-circuits.pub/2021/framework/index.html#mlp-layers) · [2025년 후속 해설 · Revisiting a Mathematical Framework with the Language of Features](https://transformer-circuits.pub/2025/july-update/index.html#math)
+여기서는 ‘neuron 하나가 개념 하나를 표현할 것’이라고 가정하기가 어렵다. 원문 저자도 여러 입력에 대한 가설을 만들기까지가 MLP에서 특히 힘들었다고 적었다. 나중에 같은 연구진은 **토큰 단위 행렬에서 찾던 복사나 매칭을 feature 방향 사이의 관계로 옮겨 볼 수 있다**고 이 작업을 다시 설명했다. 두 글을 같이 읽으면 왜 2021년 글이 토큰과 eigenvalue부터 봤는지 이해하기 쉽다. 당시 가중치에서 바로 계산할 수 있는 구체적인 대상을 골라서, 먼저 확인해 볼 수 있는 회로 가설을 세운 것이다.
 
-전에 Safety Head 논문을 리뷰할 때는 어떤 head를 바꿨더니 응답이 달라졌는가에 관심을 두었다. 이번 글을 읽고 보니 그 다음 질문이 조금 더 구체적으로 잡힌다. 그 head는 어느 위치를 읽고 있었을까? 읽어 온 결과는 어떤 토큰의 점수를 움직였을까? 앞쪽 구성요소가 그 위치를 찾아가는 데에 관여했을까? 답을 구하려면 따로 실험을 해야 하지만, 세 질문이 각각 모델의 어느 계산을 보고 있는지는 이제 설명할 수 있다. [이전에 쓴 Safety Head 리뷰](https://chipkkang9.github.io/posts/PaRev-On-the-Role-of-Attention-Heads-in-Large-Language-Models-Safety/)
+전에 Safety Head 논문을 리뷰할 때는 어떤 head를 바꿨더니 응답이 달라졌는가에 관심을 두었다. 이번 글을 읽고 보니 그 다음 질문이 조금 더 구체적으로 잡힌다. 그 head는 어느 위치를 읽고 있었을까? 읽어 온 결과는 어떤 토큰의 점수를 움직였을까? 앞쪽 구성요소가 그 위치를 찾아가는 데에 관여했을까? 답을 구하려면 따로 실험을 해야 하지만, 세 질문이 각각 모델의 어느 계산을 보고 있는지는 이제 설명할 수 있다.
 
 처음에 끝까지 쓸 수 있을지 걱정된다고 적었는데, 마지막은 다시 $(A,B)$ 두 토큰의 예시로 돌아가보겠다. 앞에 나온 $A$는 $B$가 있던 위치를 **찾는 데** 쓰이고, 앞에 나온 $B$는 다음 토큰 후보 $B$의 logit을 **높이는 데** 쓰인다. 앞으로 다른 Attention Head를 볼 때에도 일단 이 둘부터 나눠서 확인해보고 싶다.
 
