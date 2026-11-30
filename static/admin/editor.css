@@ -4,6 +4,12 @@
   min-height: clamp(18rem, 55dvh, 40rem);
 }
 
+[data-key-path="body"] [data-rich-text-preview] hr {
+  border: 0;
+  border-block-start: 1px solid var(--sui-control-border-color, currentColor);
+  margin-block: 1.25rem;
+}
+
 .blog-math-preview {
   overflow-x: auto;
 }
