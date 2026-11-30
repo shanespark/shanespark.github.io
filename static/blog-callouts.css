@@ -65,3 +65,19 @@
 .callout[data-callout="note"] .callout-body [data-rich-text-preview] > :last-child {
   margin-block-end: 0;
 }
+
+.callout[data-callout="note"] .callout-body li > :is(ul, ol) {
+  margin-block: .125em 0;
+}
+
+.callout[data-callout="note"] .callout-body li > :is(ul, ol) > li:first-child {
+  margin-block-start: 0;
+}
+
+.callout[data-callout="note"] .callout-body li > ul {
+  list-style-type: circle;
+}
+
+.callout[data-callout="note"] .callout-body li:has(> :is(ul, ol)) + li {
+  margin-block-start: .625em;
+}
