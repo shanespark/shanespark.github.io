@@ -128,29 +128,42 @@ CMS.registerEditorComponent({
   },
 });
 
-if (window.katex && window.marked) {
-  const inlineMathPattern = /(?<![\\$])\$(?!\$)(?<tex>(?:\\[^\r\n]|[^\\$`\r\n])+)\$(?![$\d])/;
-  const blockMathPattern = /^\$\$[ \t]*\r?\n(?<tex>[\s\S]+?)\r?\n\$\$[ \t]*(?=\r?$)/m;
+function renderMath(tex, displayMode = false) {
+  const formula = document.createElement('span');
+  formula.className = displayMode ? 'blog-equation blog-equation-block' : 'blog-equation';
 
-  // Native MathML keeps the layout intact through Sveltia's preview sanitizer.
-  // Strip the TeX annotation before the sanitizer unwraps it into plain text.
-  const renderMath = (tex, displayMode = false) => window.katex.renderToString(tex, {
-    displayMode,
-    output: 'mathml',
-    throwOnError: false,
-    trust: false,
-    maxSize: 20,
-  }).replace(/<annotation\b[^>]*>[^<]*<\/annotation>/g, '');
+  try {
+    // A component can return its own DOM. Keep KaTeX's HTML layout instead of passing its
+    // generated styles through Markdown sanitization. KaTeX disables trusted TeX commands.
+    window.katex.render(tex.trim(), formula, { displayMode, trust: false, maxSize: 20 });
+  } catch (error) {
+    const source = document.createElement('code');
+    source.className = 'blog-equation-error';
+    source.textContent = tex;
+    source.title = error.message;
+    formula.replaceChildren(source);
+  }
 
-  const promptForInlineMath = (initial = '') => {
+  return formula;
+}
+
+if (window.katex) {
+  const inlineMathPattern = /(?<![\\$])\$(?!\$)(?<tex>(?:\\[^\r\n]|[^\\$`\r\n])+)\$(?![$\d])|(?<!\\)\\\((?<parenTex>(?:\\(?!\))[^\r\n]|[^\\`\r\n])+)\\\)/;
+  const blockMathPattern = /^ {0,3}(?:\$\$[ \t]*\r?\n(?<tex>[\s\S]+?)\r?\n {0,3}\$\$|\$\$(?<lineTex>[^$\r\n]+)\$\$|\\\[(?<bracketTex>[\s\S]+?)\\\])[ \t]*(?=\r?$)/m;
+  const readInlineMath = ({ groups: { tex, parenTex } }) => ({
+    tex: tex ?? parenTex,
+    brackets: parenTex !== undefined,
+  });
+
+  const promptForInlineMath = (initial = '', brackets = false) => {
     const tex = window.prompt('문장 안 수식 (LaTeX)', initial)?.trim();
     if (!tex) return null;
 
     const match = inlineMathPattern.exec(tex);
-    if (match?.[0] === tex) return { tex: match.groups.tex };
+    if (match?.[0] === tex) return readInlineMath(match);
 
     const markdown = `$${tex}$`;
-    return inlineMathPattern.exec(markdown)?.[0] === markdown ? { tex } : null;
+    return inlineMathPattern.exec(markdown)?.[0] === markdown ? { tex, brackets } : null;
   };
 
   // Preserve LaTeX verbatim when the rich-text editor exports Markdown.
@@ -159,19 +172,19 @@ if (window.katex && window.marked) {
     label: '문장 안 수식',
     icon: 'functions',
     type: 'inline',
-    trigger: '$',
     pattern: inlineMathPattern,
+    fromInline: readInlineMath,
     async onInsert({ selectedText = '' }) {
       return promptForInlineMath(selectedText.trim());
     },
     async onEdit({ data }) {
-      return promptForInlineMath(data.tex);
+      return promptForInlineMath(data.tex, data.brackets);
     },
-    toInline({ tex = 'x_i' }) {
-      return `$${tex}$`;
+    toInline({ tex = 'x_i', brackets = false }) {
+      return brackets ? `\\(${tex}\\)` : `$${tex}$`;
     },
     toPreview({ tex = 'x_i' }) {
-      return renderMath(tex.trim());
+      return renderMath(tex);
     },
   });
 
@@ -182,48 +195,88 @@ if (window.katex && window.marked) {
     mode: 'dialog',
     fields: [{ name: 'tex', label: 'LaTeX', widget: 'text' }],
     pattern: blockMathPattern,
+    fromBlock({ groups: { tex, lineTex, bracketTex } }) {
+      return { tex: (tex ?? lineTex ?? bracketTex).trim() };
+    },
     toBlock({ tex = 'x_i' }) {
       return `$$\n${tex}\n$$`;
     },
     toPreview({ tex = 'x_i' }) {
-      return `<div class="blog-math-preview">${renderMath(tex.trim(), true)}</div>`;
+      return renderMath(tex, true);
     },
   });
-
-  window.marked.use({
-    extensions: [
-      {
-        name: 'blogMathBlock',
-        level: 'block',
-        tokenizer(source) {
-          const match = blockMathPattern.exec(source);
-          if (match?.index === 0 && match.groups.tex.trim()) {
-            return { type: 'blogMathBlock', raw: match[0], tex: match.groups.tex.trim() };
-          }
-        },
-        renderer({ tex }) {
-          return `<div class="blog-math-preview">${renderMath(tex, true)}</div>\n`;
-        },
-      },
-      {
-        name: 'blogMathInline',
-        level: 'inline',
-        start(source) {
-          const index = source.search(/(?<![\\$])\$(?!\$)/);
-          return index < 0 ? undefined : index;
-        },
-        tokenizer(source) {
-          const match = inlineMathPattern.exec(source);
-          if (match?.index === 0 && match.groups.tex.trim()) {
-            return { type: 'blogMathInline', raw: match[0], tex: match.groups.tex.trim() };
-          }
-        },
-        renderer({ tex }) {
-          return renderMath(tex);
-        },
-      },
-    ],
-  });
 }
+
+const equationPlaceholder = '.lexical-root [data-component-name="x-block-math"].placeholder';
+const captionImage = '[data-rich-text-preview] img[title]';
+const renderedEquations = new WeakMap();
+
+function showEditableEquation(placeholder) {
+  const source = placeholder.querySelector(':scope > span[role="none"]');
+  if (!source || !window.katex) return;
+
+  const tex = source.textContent;
+  const existing = placeholder.querySelector(':scope > .blog-equation');
+  if (existing && renderedEquations.get(placeholder) === tex) return;
+
+  // Keep Sveltia's focusable dialog button and editable source in place.
+  existing?.remove();
+  const preview = renderMath(tex, true);
+  preview.setAttribute('aria-hidden', 'true');
+  source.after(preview);
+  renderedEquations.set(placeholder, tex);
+}
+
+function showImageCaption(image) {
+  const caption = image.title.trim();
+  const parent = image.parentElement;
+  const item = parent.matches('a:has(> img:only-child)') && !parent.textContent.trim() ? parent : image;
+  const paragraph = item.parentElement;
+  if (!paragraph.matches('p') || paragraph.firstElementChild !== item) return;
+
+  const hasOtherContent = [...paragraph.childNodes].some(node => {
+    if (node.nodeType === Node.ELEMENT_NODE) {
+      return node !== item && !node.matches('.blog-figure-caption');
+    }
+    return node.nodeType === Node.TEXT_NODE && !!node.textContent.trim();
+  });
+  if (hasOtherContent) return;
+
+  // Use the title of a standalone Markdown image as its caption, like the published blog.
+  let label = item.nextElementSibling;
+  if (!label?.matches('.blog-figure-caption')) {
+    if (!caption) return;
+    label = document.createElement('span');
+    label.className = 'blog-figure-caption';
+    item.after(label);
+  }
+  if (label.textContent !== caption) label.textContent = caption;
+}
+
+const decorateEditor = new MutationObserver((mutations) => {
+  const elements = new Set();
+
+  for (const mutation of mutations) {
+    const candidates = [mutation.target, ...mutation.addedNodes];
+    for (const node of candidates) {
+      const element = node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement;
+      if (!element || element.closest('.blog-equation, .blog-figure-caption')) continue;
+      if (element.matches(captionImage)) elements.add(element);
+      const placeholder = element.closest(equationPlaceholder);
+      if (placeholder) elements.add(placeholder);
+      if (mutation.type === 'childList' && node !== mutation.target) {
+        element.querySelectorAll(`${equationPlaceholder}, ${captionImage}`)
+          .forEach((child) => elements.add(child));
+      }
+    }
+  }
+
+  for (const element of elements) {
+    if (!element.isConnected) continue;
+    if (element.matches(captionImage)) showImageCaption(element);
+    else showEditableEquation(element);
+  }
+});
+decorateEditor.observe(document.body, { subtree: true, childList: true, characterData: true });
 
 CMS.init();
