@@ -1,0 +1,67 @@
+.page-body .callout:is([data-callout="paper"], [data-callout="note"]) {
+  color-scheme: light;
+}
+
+.dark .page-body .callout:is([data-callout="paper"], [data-callout="note"]) {
+  color-scheme: dark;
+}
+
+.callout:is([data-callout="paper"], [data-callout="note"]) {
+  display: block;
+  margin-block: 1.35rem;
+  padding: .95rem 1.1rem;
+  border: 1px solid var(--callout-border);
+  border-radius: .5rem;
+  background-color: var(--callout-surface);
+  color: light-dark(#222b38, #e9e5dc);
+  overflow-wrap: anywhere;
+}
+
+.callout[data-callout="paper"] {
+  --callout-surface: light-dark(#f3eddf, #25221d);
+  --callout-border: light-dark(#e6d8bd, #4b3d27);
+  --callout-accent: light-dark(#795b2c, #e1c489);
+  padding-block: .65rem;
+  border-inline-start: 3px solid var(--callout-accent);
+}
+
+.callout[data-callout="note"] {
+  --callout-surface: light-dark(#eaf0f6, #182638);
+  --callout-border: light-dark(#d2dce8, #334962);
+  --callout-accent: light-dark(#304d6c, #afcbe9);
+}
+
+.callout:is([data-callout="paper"], [data-callout="note"]) .callout-icon,
+.callout:is([data-callout="paper"], [data-callout="note"]) .callout-body:empty {
+  display: none;
+}
+
+.callout:is([data-callout="paper"], [data-callout="note"]) .callout-content {
+  color: inherit;
+}
+
+.callout:is([data-callout="paper"], [data-callout="note"]) .callout-title {
+  margin: 0;
+  color: var(--callout-accent);
+  font-weight: 650;
+}
+
+.callout:is([data-callout="paper"], [data-callout="note"]) a {
+  color: var(--callout-accent);
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}
+
+.callout[data-callout="note"] .callout-body:not(:empty) {
+  margin-block-start: .6rem;
+}
+
+.callout[data-callout="note"] .callout-body > :first-child,
+.callout[data-callout="note"] .callout-body [data-rich-text-preview] > :first-child {
+  margin-block-start: 0;
+}
+
+.callout[data-callout="note"] .callout-body > :last-child,
+.callout[data-callout="note"] .callout-body [data-rich-text-preview] > :last-child {
+  margin-block-end: 0;
+}
