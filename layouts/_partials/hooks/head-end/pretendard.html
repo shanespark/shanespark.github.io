@@ -1,7 +1,8 @@
 {{/* Keep the academic serif identity; use Pretendard only in the blog content. */}}
 {{ if eq .Section "blog" }}
 {{ if .IsPage }}
-<link rel="stylesheet" href="{{ "blog-callouts.css" | relURL }}" />
+  {{ $calloutVersion := substr (readFile "static/blog-callouts.css" | sha256) 0 12 }}
+<link rel="stylesheet" href="{{ "blog-callouts.css" | relURL }}?v={{ $calloutVersion }}" />
 {{ end }}
 {{ if .IsSection }}
   {{ with resources.Get "css/blog-index.css" | minify | fingerprint "sha256" }}
