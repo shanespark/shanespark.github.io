@@ -93,6 +93,47 @@ html { scroll-behavior: smooth; scroll-padding-top: 95px; }
 }
 pre { overflow-x: auto; }
 .katex-display { overflow-x: auto; overflow-y: hidden; }
+
+.article-math-block,
+.article-table-scroll {
+  position: relative;
+  max-inline-size: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: thin;
+}
+
+.article-math-block {
+  margin-block: 1.1rem;
+  padding: .25rem .125rem;
+}
+
+.article-math-block .katex-display {
+  inline-size: max-content;
+  min-inline-size: 100%;
+  margin: 0;
+  overflow: visible;
+}
+
+.article-math-error {
+  white-space: pre-wrap;
+}
+
+.article-table-scroll {
+  margin-block: 1.5rem;
+}
+
+.article-table-scroll > table {
+  margin-block: 0;
+}
+
+.page-body .prose[data-pagefind-body] figure > figcaption {
+  max-inline-size: 68ch;
+  margin: .625rem auto 0;
+  line-height: 1.55;
+  text-align: center;
+}
+
 .page-body .prose[data-pagefind-body] mark {
   background-color: rgb(235 200 115 / 50%);
   color: inherit;
