@@ -5,3 +5,12 @@ mounts:
     target: layouts
   - source: assets
     target: assets
+  - source: content
+    target: content
+  # Share bundle attachments with Korean pages, including Korean-only posts.
+  - source: content/blog
+    target: content/blog
+    files: ['! **/*.md']
+    sites:
+      matrix:
+        languages: [ko]
