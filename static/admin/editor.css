@@ -4,20 +4,71 @@
   min-height: clamp(18rem, 55dvh, 40rem);
 }
 
+/* Keep the shared editor and preview within the viewport as long content loads. */
+.content-area:has(> .sui.resizable-pane-group) {
+  min-inline-size: 0;
+}
+
 [data-key-path="body"] [data-rich-text-preview] hr {
   border: 0;
   border-block-start: 1px solid var(--sui-control-border-color, currentColor);
   margin-block: 1.25rem;
 }
 
-.blog-math-preview {
-  overflow-x: auto;
+/* The preview and the editor share the same display-math layout and fonts. */
+.blog-equation {
+  color: inherit;
+  direction: ltr;
 }
 
-/* Align inline equations to the text baseline in Sveltia's preview. */
-[data-rich-text-preview] .katex:has(> math:not([display="block"])),
-[data-rich-text-preview] .katex > math:not([display="block"]) {
+/* Sveltia sets vertical-align: top on every element. Use the standard inline baseline
+   inside math, while keeping KaTeX's more specific styles and its inline offsets. */
+span:where(.blog-equation, .blog-equation *) {
+  box-sizing: content-box;
   vertical-align: baseline;
+}
+
+.blog-equation-block {
+  display: block;
+  max-inline-size: 100%;
+  overflow-x: auto;
+  padding-block: .2em;
+}
+
+.blog-equation-block .katex-display {
+  margin: 0;
+}
+
+.blog-equation-block .katex-display > .katex {
+  inline-size: max-content;
+  min-inline-size: 100%;
+}
+
+[data-rich-text-preview] p:has(> [data-component-key]:only-child > .blog-equation-block) {
+  margin-block: .9em;
+}
+
+.lexical-root [data-component-name="x-block-math"].placeholder:has(> .blog-equation-block) {
+  display: block;
+  max-inline-size: 100%;
+  padding: .35rem .5rem;
+}
+
+.lexical-root [data-component-name="x-block-math"].placeholder:has(> .blog-equation-block) > span[role="none"] {
+  display: none;
+}
+
+.blog-equation-error {
+  color: light-dark(#a12629, #ff959a);
+  white-space: pre-wrap;
+}
+
+[data-rich-text-preview] .blog-figure-caption {
+  display: block;
+  margin-block-start: .45em;
+  font-size: .9em;
+  text-align: center;
+  opacity: .8;
 }
 
 [data-key-path="body"] mark {

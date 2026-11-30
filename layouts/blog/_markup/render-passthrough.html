@@ -1,0 +1,11 @@
+{{- $display := eq .Type "block" -}}
+{{- $tex := strings.TrimSpace .Inner -}}
+{{- $math := try (transform.ToMath $tex (dict "output" "htmlAndMathml" "displayMode" $display "strict" "ignore")) -}}
+{{- if $display -}}<div class="article-math-block">{{- end -}}
+{{- if $math.Err -}}
+  {{- warnf "Could not render blog math at %s: %s" .Position $math.Err -}}
+  <code class="article-math-error">{{ $tex }}</code>
+{{- else -}}
+  {{- $math.Value -}}
+{{- end -}}
+{{- if $display -}}</div>{{- end -}}

@@ -22,6 +22,10 @@ markup:
     noClasses: true
     style: dracula
   goldmark:
+    extensions:
+      cjk:
+        enable: true
+        escapedSpace: true
     renderer:
       unsafe: false
 imaging:

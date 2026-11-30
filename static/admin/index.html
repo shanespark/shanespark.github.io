@@ -7,12 +7,37 @@
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <title>Shane’s Athenaeum · Editor</title>
     <link rel="cms-config-url" type="text/yaml" href="./config.yml">
-    <link rel="stylesheet" href="./editor.css?v=2">
+    <link rel="stylesheet" href="../dist/lib/katex/katex.min.19095127357ed6d29fe0a63a6b000c913a89f7f1963b765dd3715e97c9852e75.css"
+      integrity="sha256-GQlRJzV+1tKf4KY6awAMkTqJ9/GWO3Zd03Fel8mFLnU="
+      crossorigin="anonymous">
+    <link rel="stylesheet" href="./editor.css?v=3">
     <link rel="stylesheet" href="../blog-callouts.css?v=0588549d3410">
   </head>
   <body>
     <noscript>글 편집기를 사용하려면 JavaScript를 활성화해 주세요.</noscript>
-    <script>window.CMS_MANUAL_INIT = true;</script>
+    <script>
+      window.CMS_MANUAL_INIT = true;
+
+      (() => {
+        const koreanReviewRoute =
+          '#/collections/blog/entries/antropic-a-mathematical-framework-for-transformer-circuits/index';
+
+        function openKoreanReviewInKorean() {
+          const { hash } = window.location;
+          if (hash !== koreanReviewRoute && !hash.startsWith(`${koreanReviewRoute}?`)) return;
+
+          const params = new URLSearchParams(hash.slice(koreanReviewRoute.length));
+          if (params.has('_locale')) return;
+
+          params.set('_locale', 'ko');
+          window.history.replaceState(window.history.state, '', `${koreanReviewRoute}?${params}`);
+        }
+
+        // Sveltia otherwise opens the collection's default language even when it is empty.
+        openKoreanReviewInKorean();
+        window.addEventListener('hashchange', openKoreanReviewInKorean, { capture: true });
+      })();
+    </script>
     <!-- Pin the reviewed bundle and verify it before it runs. Update the version and SRI together. -->
     <script src="https://unpkg.com/@sveltia/cms@0.270.0/dist/sveltia-cms.js"
       integrity="sha384-1PWMVQLxD8dGUGyxhuAzW9bW9EK+8qa/c6ntzhkqwb1x/1R58I64fX/zuQy+SgZF"
@@ -21,6 +46,6 @@
     <script src="../dist/lib/katex/katex.min.e8d885505949f3a5f4abdd5dd0d53696bd1371ad26ffbf4f310dcd77c8cdae89.js"
       integrity="sha256-6NiFUFlJ86X0q91d0NU2lr0Tca0m/79PMQ3Nd8jNrok="
       crossorigin="anonymous"></script>
-    <script src="./editor.js"></script>
+    <script src="./editor.js?v=3"></script>
   </body>
 </html>

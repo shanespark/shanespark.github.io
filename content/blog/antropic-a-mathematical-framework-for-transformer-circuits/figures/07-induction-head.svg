@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 548" width="900" height="548" font-family="Arial, sans-serif">
+<rect width="900" height="548" fill="#f9fafb"/>
+<rect x="8" y="8" width="884" height="532" rx="19" fill="#f9fafb" stroke="#c7d2de" stroke-width="2"/>
+<text x="40" y="31" fill="#182944" font-size="40" font-weight="700" text-anchor="start" dominant-baseline="hanging">A minimal induction circuit</text>
+<text x="41" y="88" fill="#48596a" font-size="23" font-weight="400" text-anchor="start" dominant-baseline="hanging">Predict B from the context A B … A.</text>
+<rect x="42" y="150" width="221" height="79" rx="10" fill="#e6eefb"/>
+<text x="152.5" y="175.5" fill="#345895" font-size="30" font-weight="700" text-anchor="middle" dominant-baseline="central">Earlier A</text>
+<text x="152.5" y="209.5" fill="#48596a" font-size="21" font-weight="400" text-anchor="middle" dominant-baseline="central">source</text>
+<rect x="341" y="150" width="218" height="79" rx="10" fill="#e1f2ec"/>
+<text x="450.0" y="175.5" fill="#245e54" font-size="30" font-weight="700" text-anchor="middle" dominant-baseline="central">Earlier B</text>
+<text x="450.0" y="209.5" fill="#48596a" font-size="21" font-weight="400" text-anchor="middle" dominant-baseline="central">source + 1</text>
+<rect x="640" y="150" width="218" height="79" rx="10" fill="#f9edd9"/>
+<text x="749.0" y="175.5" fill="#865424" font-size="30" font-weight="700" text-anchor="middle" dominant-baseline="central">Current A</text>
+<text x="749.0" y="209.5" fill="#48596a" font-size="21" font-weight="400" text-anchor="middle" dominant-baseline="central">destination</text>
+<path d="M 272 190 L 331 190" fill="none" stroke="#345895" stroke-width="3"/>
+<polygon points="331.0,190.0 320.8,196.4 320.8,183.6" fill="#345895"/>
+<rect x="42" y="270" width="816" height="228" rx="12" fill="#ffffff" stroke="#c7d2de" stroke-width="2"/>
+<text x="63" y="290" fill="#345895" font-size="31" font-weight="700" text-anchor="start" dominant-baseline="hanging">1</text>
+<text x="109" y="290" fill="#182944" font-size="27" font-weight="400" text-anchor="start" dominant-baseline="hanging">Previous-token head writes A at the earlier B.</text>
+<text x="63" y="360" fill="#245e54" font-size="31" font-weight="700" text-anchor="start" dominant-baseline="hanging">2</text>
+<text x="109" y="360" fill="#182944" font-size="26" font-weight="400" text-anchor="start" dominant-baseline="hanging">The current A matches that A in the earlier B&#x27;s key.</text>
+<text x="63" y="430" fill="#865424" font-size="31" font-weight="700" text-anchor="start" dominant-baseline="hanging">3</text>
+<text x="109" y="430" fill="#182944" font-size="27" font-weight="400" text-anchor="start" dominant-baseline="hanging">The OV circuit reads B and increases B&#x27;s logit.</text>
+</svg>
