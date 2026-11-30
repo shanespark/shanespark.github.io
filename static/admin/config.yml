@@ -14,6 +14,14 @@ logo:
 media_folder: static/uploads
 public_folder: /uploads
 
+i18n:
+  structure: multiple_files
+  locales: [en, ko]
+  default_locale: en
+  initial_locales: default
+  omit_default_locale_from_file_path: true
+  omit_default_locale_from_preview_path: true
+
 collections:
   - name: blog
     label: 글
@@ -25,21 +33,24 @@ collections:
       template: '{{title}}'
       editable: [create]
     create: true
+    i18n: true
     extension: md
     format: yaml-frontmatter
     index_file: false
     media_folder: ''
     public_folder: ''
-    preview_path: blog/{{slug}}/
+    preview_path: '{{locale}}/blog/{{slug}}/'
     summary: '{{title}} · {{date}}'
     sortable_fields: [date, title]
     fields:
       - name: title
         label: 제목
         widget: string
+        i18n: true
       - name: body
         label: 본문
         widget: markdown
+        i18n: true
         modes: [rich_text, raw]
         editor_components: [image, code-block, table, hr, highlight-text, inline-math, block-math, paper-callout, note-callout]
         default: |
@@ -55,22 +66,26 @@ collections:
       - name: card_image
         label: 메인 이미지
         widget: image
+        i18n: duplicate
         required: false
         hint: 가로, 세로, 정사각형 이미지를 원본 비율 그대로 카드에 표시합니다. 비워두면 기본 그래픽을 표시합니다.
       - name: category
         label: 섹션
         widget: select
+        i18n: duplicate
         required: false
         options: [Foundations, Interpretability/XAI, Agent Security, Benchmark]
         hint: 블로그 상단 필터에 사용합니다. 비워두면 All에만 표시합니다.
       - name: keyword
         label: 메인 키워드
         widget: string
+        i18n: duplicate
         required: false
         hint: 날짜 옆에 표시합니다. 예) Mechanistic Interpretability, Prompt Injection. 비워두면 섹션 또는 글 종류를 표시합니다.
       - name: date
         label: 발행일
         widget: datetime
+        i18n: duplicate
         type: date
         format: YYYY-MM-DD
         default: '{{now}}'
@@ -78,6 +93,7 @@ collections:
       - name: topic
         label: 글 종류
         widget: select
+        i18n: duplicate
         default: Paper Review
         options:
           - {label: 논문 리뷰, value: Paper Review}
@@ -86,13 +102,15 @@ collections:
       - name: summary
         label: Description · 짧은 소개
         widget: text
+        i18n: true
         required: false
         hint: 블로그 카드에서 제목 아래에 표시할 설명입니다.
       - name: draft
         label: 초안으로 저장
         widget: boolean
+        i18n: true
         default: true
         hint: 켜면 사이트에 숨기고, 끄고 저장하면 자동으로 발행합니다. 공개 저장소에 저장됩니다.
-      - {name: authors, widget: hidden, default: [me]}
-      - {name: math, widget: hidden, default: true}
-      - {name: toc, widget: hidden, default: true}
+      - {name: authors, widget: hidden, default: [me], i18n: duplicate}
+      - {name: math, widget: hidden, default: true, i18n: duplicate}
+      - {name: toc, widget: hidden, default: true, i18n: duplicate}
