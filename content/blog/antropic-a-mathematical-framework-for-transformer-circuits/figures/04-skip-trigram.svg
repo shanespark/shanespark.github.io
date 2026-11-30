@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 475" width="900" height="475" font-family="Arial, sans-serif">
+<rect width="900" height="475" fill="#f9fafb"/>
+<rect x="8" y="8" width="884" height="459" rx="19" fill="#f9fafb" stroke="#c7d2de" stroke-width="2"/>
+<text x="40" y="31" fill="#182944" font-size="40" font-weight="700" text-anchor="start" dominant-baseline="hanging">When QK and OV share a source</text>
+<text x="41" y="88" fill="#48596a" font-size="23" font-weight="400" text-anchor="start" dominant-baseline="hanging">An illustrative head can also lift unintended token combinations.</text>
+<rect x="42" y="148" width="816" height="257" rx="12" fill="#ffffff" stroke="#c7d2de" stroke-width="2"/>
+<path d="M 295 148 L 295 405" fill="none" stroke="#c7d2de" stroke-width="2"/>
+<path d="M 579 148 L 579 405" fill="none" stroke="#c7d2de" stroke-width="2"/>
+<path d="M 42 230 L 858 230" fill="none" stroke="#c7d2de" stroke-width="2"/>
+<path d="M 42 316 L 858 316" fill="none" stroke="#c7d2de" stroke-width="2"/>
+<text x="170" y="192" fill="#48596a" font-size="26" font-weight="700" text-anchor="middle" dominant-baseline="central">QK destination</text>
+<text x="438" y="192" fill="#182944" font-size="27" font-weight="700" text-anchor="middle" dominant-baseline="central">OV → mind</text>
+<text x="718" y="192" fill="#182944" font-size="27" font-weight="700" text-anchor="middle" dominant-baseline="central">OV → bay</text>
+<text x="170" y="274" fill="#345895" font-size="32" font-weight="700" text-anchor="middle" dominant-baseline="central">in</text>
+<text x="170" y="358" fill="#345895" font-size="32" font-weight="700" text-anchor="middle" dominant-baseline="central">at</text>
+<rect x="315" y="242" width="243" height="62" rx="10" fill="#e1f2ec"/>
+<text x="436.5" y="273.0" fill="#245e54" font-size="30" font-weight="700" text-anchor="middle" dominant-baseline="central">in mind</text>
+<rect x="599" y="242" width="239" height="62" rx="10" fill="#f9e8e7"/>
+<text x="718.5" y="273.0" fill="#9d3d44" font-size="30" font-weight="700" text-anchor="middle" dominant-baseline="central">in bay</text>
+<rect x="315" y="328" width="243" height="62" rx="10" fill="#f9e8e7"/>
+<text x="436.5" y="359.0" fill="#9d3d44" font-size="30" font-weight="700" text-anchor="middle" dominant-baseline="central">at mind</text>
+<rect x="599" y="328" width="239" height="62" rx="10" fill="#e1f2ec"/>
+<text x="718.5" y="359.0" fill="#245e54" font-size="30" font-weight="700" text-anchor="middle" dominant-baseline="central">at bay</text>
+<text x="450" y="448" fill="#48596a" font-size="21" font-weight="400" text-anchor="middle" dominant-baseline="central">Source fixed to keep. Individual path effects, before the other heads.</text>
+</svg>
