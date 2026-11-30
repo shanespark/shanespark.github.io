@@ -37,6 +37,97 @@ CMS.registerEditorComponent({
   },
 });
 
+const escapeCalloutText = (text) => text.replace(/[\\[\]*_`~<>]/g, '\\$&');
+const unescapeCalloutText = (text) => text.replace(/\\([\\[\]*_`~<>])/g, '$1');
+
+function paperAddress(value) {
+  try {
+    const url = new URL(value);
+    return ['https:', 'http:'].includes(url.protocol) ? url.href : '';
+  } catch {
+    return '';
+  }
+}
+
+function calloutPreview(type, title, body = '') {
+  const callout = document.createElement('div');
+  callout.className = 'callout';
+  callout.dataset.callout = type;
+
+  const heading = document.createElement('div');
+  heading.className = 'callout-title';
+  heading.append(title);
+  callout.append(heading);
+
+  if (body) {
+    const content = document.createElement('div');
+    content.className = 'callout-body';
+    callout.append(content);
+    const unmount = CMS.renderRichText(content, body);
+    callout.addEventListener('Unmount', unmount, { once: true });
+  }
+
+  return callout;
+}
+
+CMS.registerEditorComponent({
+  id: 'paper-callout',
+  label: '논문 링크',
+  icon: 'article',
+  mode: 'dialog',
+  fields: [
+    { name: 'label', label: '링크 이름', widget: 'string', default: '원문 논문' },
+    {
+      name: 'url', label: '논문 주소', widget: 'string',
+      pattern: ['^https?://[^\\s<>]+$', 'http:// 또는 https://로 시작하는 주소를 입력하세요.'],
+    },
+  ],
+  pattern: /^> ?\[!PAPER\][ \t]+\[(?<label>(?:\\[^\r\n]|[^\]\\\r\n])+)\]\((?:<(?<wrappedUrl>[^<>\r\n]*)>|(?<url>[^\r\n]+))\)[ \t]*(?=\r?$)/m,
+  fromBlock({ groups: { label, wrappedUrl, url } }) {
+    return { label: unescapeCalloutText(label), url: wrappedUrl ?? url };
+  },
+  toBlock({ label = '원문 논문', url = '' }) {
+    const title = escapeCalloutText(label.trim() || '원문 논문');
+    const address = paperAddress(url);
+    return `> [!PAPER] [${title}](<${address}>)`;
+  },
+  toPreview({ label = '원문 논문', url = '' }) {
+    const address = paperAddress(url);
+    const text = label.trim() || '원문 논문';
+    if (!address) return calloutPreview('paper', text);
+
+    const link = document.createElement('a');
+    link.href = address;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = text;
+    return calloutPreview('paper', link);
+  },
+});
+
+CMS.registerEditorComponent({
+  id: 'note-callout',
+  label: '노트 블록',
+  icon: 'sticky_note_2',
+  mode: 'dialog',
+  fields: [
+    { name: 'title', label: '노트 제목', widget: 'string', default: '노트' },
+    { name: 'body', label: '노트 내용', widget: 'markdown' },
+  ],
+  pattern: /^> ?\[!NOTE\](?:[ \t]+(?<title>[^\r\n]*))?(?=\r?$)(?<body>(?:\r?\n>[^\r\n]*)*)/m,
+  fromBlock({ groups: { title = '노트', body } }) {
+    return { title: unescapeCalloutText(title), body: body.replace(/^\r?\n/, '').replace(/^> ?/gm, '') };
+  },
+  toBlock({ title = '노트', body = '' }) {
+    const heading = `> [!NOTE] ${escapeCalloutText(title.trim() || '노트')}`;
+    const lines = body.split(/\r?\n/).map(line => line ? `> ${line}` : '>');
+    return body.trim() ? [heading, ...lines].join('\n') : heading;
+  },
+  toPreview({ title = '노트', body = '' }) {
+    return calloutPreview('note', title.trim() || '노트', body);
+  },
+});
+
 if (window.katex && window.marked) {
   const inlineMathPattern = /(?<![\\$])\$(?!\$)(?<tex>(?:\\[^\r\n]|[^\\$`\r\n])+)\$(?![$\d])/;
   const blockMathPattern = /^\$\$[ \t]*\r?\n(?<tex>[\s\S]+?)\r?\n\$\$[ \t]*(?=\r?$)/m;
