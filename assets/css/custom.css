@@ -100,6 +100,66 @@ pre { overflow-x: auto; }
 .dark .page-body .prose[data-pagefind-body] mark {
   background-color: rgb(163 117 52 / 50%);
 }
+
+.article-language-switch {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: .125rem;
+  max-width: 100%;
+  margin-block: .65rem .375rem;
+  padding: .1875rem;
+  border: 1px solid #263b5533;
+  border-radius: 1.4rem;
+  background: #263b5508;
+  color: #263b55;
+  font-size: .875rem;
+}
+
+.article-language-switch a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
+  padding-inline: .85rem;
+  border-radius: 1.125rem;
+  color: inherit;
+  line-height: 1.25;
+  text-decoration: none;
+}
+
+.article-language-switch a:hover {
+  background: #263b5514;
+}
+
+.article-language-switch a[aria-current="page"] {
+  background: #263b55;
+  color: #fff;
+  font-weight: 600;
+}
+
+.article-language-switch a:focus-visible {
+  outline: 2px solid #9b783b;
+  outline-offset: 2px;
+}
+
+.dark .article-language-switch {
+  border-color: #93adcc55;
+  background: #93adcc10;
+  color: #dce7f3;
+}
+
+.dark .article-language-switch a:hover {
+  background: #93adcc26;
+}
+
+.dark .article-language-switch a[aria-current="page"] {
+  background: #d4b676;
+  color: #0c1220;
+}
+
+.dark .article-language-switch a:focus-visible {
+  outline-color: #d4b676;
+}
+
 @media (max-width: 640px) { #site-header .navbar-brand { font-size: 18px; } }
 @media (width <= 22.5rem) {
   #site-header .navbar-brand { font-size: 1rem; }
