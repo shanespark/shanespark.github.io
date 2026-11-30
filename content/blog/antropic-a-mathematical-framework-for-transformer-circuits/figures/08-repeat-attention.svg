@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 610" width="900" height="610" font-family="Arial, sans-serif">
+<rect width="900" height="610" fill="#f9fafb"/>
+<rect x="8" y="8" width="884" height="594" rx="19" fill="#f9fafb" stroke="#c7d2de" stroke-width="2"/>
+<text x="40" y="31" fill="#182944" font-size="40" font-weight="700" text-anchor="start" dominant-baseline="hanging">A repeating sequence can reveal induction</text>
+<text x="41" y="88" fill="#48596a" font-size="23" font-weight="400" text-anchor="start" dominant-baseline="hanging">Schematic attention pattern for a toy sequence.</text>
+<text x="263.5" y="152" fill="#48596a" font-size="21" font-weight="700" text-anchor="middle" dominant-baseline="central">A</text>
+<text x="219" y="189.5" fill="#48596a" font-size="21" font-weight="700" text-anchor="middle" dominant-baseline="central">A</text>
+<text x="304.5" y="152" fill="#48596a" font-size="21" font-weight="700" text-anchor="middle" dominant-baseline="central">B</text>
+<text x="219" y="230.5" fill="#48596a" font-size="21" font-weight="700" text-anchor="middle" dominant-baseline="central">B</text>
+<text x="345.5" y="152" fill="#48596a" font-size="21" font-weight="700" text-anchor="middle" dominant-baseline="central">C</text>
+<text x="219" y="271.5" fill="#48596a" font-size="21" font-weight="700" text-anchor="middle" dominant-baseline="central">C</text>
+<text x="386.5" y="152" fill="#48596a" font-size="21" font-weight="700" text-anchor="middle" dominant-baseline="central">A</text>
+<text x="219" y="312.5" fill="#48596a" font-size="21" font-weight="700" text-anchor="middle" dominant-baseline="central">A</text>
+<text x="427.5" y="152" fill="#48596a" font-size="21" font-weight="700" text-anchor="middle" dominant-baseline="central">B</text>
+<text x="219" y="353.5" fill="#48596a" font-size="21" font-weight="700" text-anchor="middle" dominant-baseline="central">B</text>
+<text x="468.5" y="152" fill="#48596a" font-size="21" font-weight="700" text-anchor="middle" dominant-baseline="central">C</text>
+<text x="219" y="394.5" fill="#48596a" font-size="21" font-weight="700" text-anchor="middle" dominant-baseline="central">C</text>
+<text x="509.5" y="152" fill="#48596a" font-size="21" font-weight="700" text-anchor="middle" dominant-baseline="central">A</text>
+<text x="219" y="435.5" fill="#48596a" font-size="21" font-weight="700" text-anchor="middle" dominant-baseline="central">A</text>
+<text x="550.5" y="152" fill="#48596a" font-size="21" font-weight="700" text-anchor="middle" dominant-baseline="central">B</text>
+<text x="219" y="476.5" fill="#48596a" font-size="21" font-weight="700" text-anchor="middle" dominant-baseline="central">B</text>
+<text x="591.5" y="152" fill="#48596a" font-size="21" font-weight="700" text-anchor="middle" dominant-baseline="central">C</text>
+<text x="219" y="517.5" fill="#48596a" font-size="21" font-weight="700" text-anchor="middle" dominant-baseline="central">C</text>
+<rect x="243" y="169" width="38" height="38" rx="4" fill="#eef3fb"/>
+<rect x="284" y="169" width="38" height="38" rx="4" fill="#fafbfe"/>
+<rect x="325" y="169" width="38" height="38" rx="4" fill="#fafbfe"/>
+<rect x="366" y="169" width="38" height="38" rx="4" fill="#fafbfe"/>
+<rect x="407" y="169" width="38" height="38" rx="4" fill="#fafbfe"/>
+<rect x="448" y="169" width="38" height="38" rx="4" fill="#fafbfe"/>
+<rect x="489" y="169" width="38" height="38" rx="4" fill="#fafbfe"/>
+<rect x="530" y="169" width="38" height="38" rx="4" fill="#fafbfe"/>
+<rect x="571" y="169" width="38" height="38" rx="4" fill="#fafbfe"/>
+<rect x="243" y="210" width="38" height="38" rx="4" fill="#eef3fb"/>
+<rect x="284" y="210" width="38" height="38" rx="4" fill="#eef3fb"/>
+<rect x="325" y="210" width="38" height="38" rx="4" fill="#fafbfe"/>
+<rect x="366" y="210" width="38" height="38" rx="4" fill="#fafbfe"/>
+<rect x="407" y="210" width="38" height="38" rx="4" fill="#fafbfe"/>
+<rect x="448" y="210" width="38" height="38" rx="4" fill="#fafbfe"/>
+<rect x="489" y="210" width="38" height="38" rx="4" fill="#fafbfe"/>
+<rect x="530" y="210" width="38" height="38" rx="4" fill="#fafbfe"/>
+<rect x="571" y="210" width="38" height="38" rx="4" fill="#fafbfe"/>
+<rect x="243" y="251" width="38" height="38" rx="4" fill="#eef3fb"/>
+<rect x="284" y="251" width="38" height="38" rx="4" fill="#eef3fb"/>
+<rect x="325" y="251" width="38" height="38" rx="4" fill="#eef3fb"/>
+<rect x="366" y="251" width="38" height="38" rx="4" fill="#fafbfe"/>
+<rect x="407" y="251" width="38" height="38" rx="4" fill="#fafbfe"/>
+<rect x="448" y="251" width="38" height="38" rx="4" fill="#fafbfe"/>
+<rect x="489" y="251" width="38" height="38" rx="4" fill="#fafbfe"/>
+<rect x="530" y="251" width="38" height="38" rx="4" fill="#fafbfe"/>
+<rect x="571" y="251" width="38" height="38" rx="4" fill="#fafbfe"/>
+<rect x="243" y="292" width="38" height="38" rx="4" fill="#eef3fb"/>
+<rect x="284" y="292" width="38" height="38" rx="4" fill="#315a94"/>
+<rect x="325" y="292" width="38" height="38" rx="4" fill="#eef3fb"/>
+<rect x="366" y="292" width="38" height="38" rx="4" fill="#eef3fb"/>
+<rect x="407" y="292" width="38" height="38" rx="4" fill="#fafbfe"/>
+<rect x="448" y="292" width="38" height="38" rx="4" fill="#fafbfe"/>
+<rect x="489" y="292" width="38" height="38" rx="4" fill="#fafbfe"/>
+<rect x="530" y="292" width="38" height="38" rx="4" fill="#fafbfe"/>
+<rect x="571" y="292" width="38" height="38" rx="4" fill="#fafbfe"/>
+<rect x="243" y="333" width="38" height="38" rx="4" fill="#eef3fb"/>
+<rect x="284" y="333" width="38" height="38" rx="4" fill="#eef3fb"/>
+<rect x="325" y="333" width="38" height="38" rx="4" fill="#315a94"/>
+<rect x="366" y="333" width="38" height="38" rx="4" fill="#eef3fb"/>
+<rect x="407" y="333" width="38" height="38" rx="4" fill="#eef3fb"/>
+<rect x="448" y="333" width="38" height="38" rx="4" fill="#fafbfe"/>
+<rect x="489" y="333" width="38" height="38" rx="4" fill="#fafbfe"/>
+<rect x="530" y="333" width="38" height="38" rx="4" fill="#fafbfe"/>
+<rect x="571" y="333" width="38" height="38" rx="4" fill="#fafbfe"/>
+<rect x="243" y="374" width="38" height="38" rx="4" fill="#eef3fb"/>
+<rect x="284" y="374" width="38" height="38" rx="4" fill="#eef3fb"/>
+<rect x="325" y="374" width="38" height="38" rx="4" fill="#eef3fb"/>
+<rect x="366" y="374" width="38" height="38" rx="4" fill="#315a94"/>
+<rect x="407" y="374" width="38" height="38" rx="4" fill="#eef3fb"/>
+<rect x="448" y="374" width="38" height="38" rx="4" fill="#eef3fb"/>
+<rect x="489" y="374" width="38" height="38" rx="4" fill="#fafbfe"/>
+<rect x="530" y="374" width="38" height="38" rx="4" fill="#fafbfe"/>
+<rect x="571" y="374" width="38" height="38" rx="4" fill="#fafbfe"/>
+<rect x="243" y="415" width="38" height="38" rx="4" fill="#eef3fb"/>
+<rect x="284" y="415" width="38" height="38" rx="4" fill="#eef3fb"/>
+<rect x="325" y="415" width="38" height="38" rx="4" fill="#eef3fb"/>
+<rect x="366" y="415" width="38" height="38" rx="4" fill="#eef3fb"/>
+<rect x="407" y="415" width="38" height="38" rx="4" fill="#315a94"/>
+<rect x="448" y="415" width="38" height="38" rx="4" fill="#eef3fb"/>
+<rect x="489" y="415" width="38" height="38" rx="4" fill="#eef3fb"/>
+<rect x="530" y="415" width="38" height="38" rx="4" fill="#fafbfe"/>
+<rect x="571" y="415" width="38" height="38" rx="4" fill="#fafbfe"/>
+<rect x="243" y="456" width="38" height="38" rx="4" fill="#eef3fb"/>
+<rect x="284" y="456" width="38" height="38" rx="4" fill="#eef3fb"/>
+<rect x="325" y="456" width="38" height="38" rx="4" fill="#eef3fb"/>
+<rect x="366" y="456" width="38" height="38" rx="4" fill="#eef3fb"/>
+<rect x="407" y="456" width="38" height="38" rx="4" fill="#eef3fb"/>
+<rect x="448" y="456" width="38" height="38" rx="4" fill="#315a94"/>
+<rect x="489" y="456" width="38" height="38" rx="4" fill="#eef3fb"/>
+<rect x="530" y="456" width="38" height="38" rx="4" fill="#eef3fb"/>
+<rect x="571" y="456" width="38" height="38" rx="4" fill="#fafbfe"/>
+<rect x="243" y="497" width="38" height="38" rx="4" fill="#eef3fb"/>
+<rect x="284" y="497" width="38" height="38" rx="4" fill="#eef3fb"/>
+<rect x="325" y="497" width="38" height="38" rx="4" fill="#eef3fb"/>
+<rect x="366" y="497" width="38" height="38" rx="4" fill="#eef3fb"/>
+<rect x="407" y="497" width="38" height="38" rx="4" fill="#eef3fb"/>
+<rect x="448" y="497" width="38" height="38" rx="4" fill="#eef3fb"/>
+<rect x="489" y="497" width="38" height="38" rx="4" fill="#315a94"/>
+<rect x="530" y="497" width="38" height="38" rx="4" fill="#eef3fb"/>
+<rect x="571" y="497" width="38" height="38" rx="4" fill="#eef3fb"/>
+<text x="429" y="564" fill="#182944" font-size="25" font-weight="700" text-anchor="middle" dominant-baseline="central">Source token</text>
+<text x="57" y="357" fill="#182944" font-size="24" font-weight="700" text-anchor="start" dominant-baseline="hanging">Query</text>
+<text x="57" y="388" fill="#182944" font-size="24" font-weight="700" text-anchor="start" dominant-baseline="hanging">token</text>
+<rect x="647" y="247" width="206" height="72" rx="10" fill="#e6eefb"/>
+<text x="750.0" y="283.0" fill="#345895" font-size="24" font-weight="700" text-anchor="middle" dominant-baseline="central">High weight</text>
+<text x="648" y="344" fill="#48596a" font-size="21" font-weight="400" text-anchor="start" dominant-baseline="hanging">Highlighted cells</text>
+<text x="648" y="375" fill="#48596a" font-size="21" font-weight="400" text-anchor="start" dominant-baseline="hanging">follow the earlier</text>
+<text x="648" y="406" fill="#48596a" font-size="21" font-weight="400" text-anchor="start" dominant-baseline="hanging">matching token.</text>
+</svg>
