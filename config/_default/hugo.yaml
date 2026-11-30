@@ -8,6 +8,12 @@ enableRobotsTXT: true
 disableKinds: [taxonomy, term]
 enableGitInfo: false
 summaryLength: 35
+cascade:
+  - params:
+      reading_time: false
+    target:
+      kind: page
+      path: /blog/**
 build:
   writeStats: true
 outputs:
