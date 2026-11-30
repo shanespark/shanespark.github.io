@@ -28,7 +28,7 @@ LLM Agent 개념이 등장하면서 에이전트들이 협업하는 Multi-Agent 
 하지만 보안적 측면에서 보자면, Single-Agent System은 isolated hallucination이나 prompt injection 공격에 취약한 반면, MAS는 Cascade Attack(연쇄 공격)에 취약하다.
 
 > [!NOTE] 🤔 What is the Cascade Attack?
-> 하나의 Agent에 주입된 공격이 다른 Agent들과 발화 turn을 가로질러 전파, 증폭 및 자기 강화되는 것을 의미하는 공격으로, \*\*Abrupt Cascades(급격한 연쇄 공격)\*\*과 \*\*Graudal Cascades(점진적 연쇄 공격)\*\*이 있다.
+> 하나의 Agent에 주입된 공격이 다른 Agent들과 발화 turn을 가로질러 전파, 증폭 및 자기 강화되는 것을 의미하는 공격으로, **Abrupt Cascades**(**급격한 연쇄 공격**)과 **Gradual Cascades**(**점진적 연쇄 공격**)이 있다.
 >
 > - **Abrupt Cascades**
 >     - 강력한 증폭(amplification)과 동기화가 단일 상호작용 턴 내에서 즉각적인 시스템 전반의 결합을 생성
