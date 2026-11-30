@@ -141,7 +141,9 @@ Token unembedding은 마지막 residual stream를 토큰별 점수인 logits로 
 
 여기서 잠깐! 앞에서 각 head의 결과를 Residual Stream에 더한다고 했다. 그러면 앞쪽 head가 써 둔 정보가 뒤쪽 head의 계산에 실제로 들어갔는지는 어떻게 알 수 있을까?
 
-![첫 번째 head의 결과가 출력 행렬을 거쳐 Residual Stream에 더해지고, 두 번째 head의 입력 행렬이 같은 성분을 읽는다.](figures/01-residual-stream.svg "그림 1. Residual Stream을 사이에 둔 두 head의 읽기와 쓰기.")
+![Residual Stream의 읽기와 쓰기, 곱으로 드러나는 Virtual Weight](paper-figures/virtual-weights.svg "Residual Stream에서 두 레이어를 잇는 Virtual Weight · Elhage 외, 2021")
+
+[원문 그림 보기](https://transformer-circuits.pub/2021/framework/index.html#virtual-weights)
 
 첫 번째 head가 결과 벡터 $u$를 출력 행렬 $W_O^{(1)}$로 변환해서 Residual Stream에 써 넣는다고 하자. 그 뒤에 있는 head는 이 Residual Stream을 입력 행렬 $W_I^{(2)}$로 읽는다. 전체 Residual Stream에는 임베딩과 다른 head의 결과도 같이 들어 있지만, 일단 $u$에서 출발한 성분만 꺼내 보면 다음과 같다.
 
@@ -165,7 +167,9 @@ $$
 
 그러면 Attention Head가 실제로 옮기는 정보는 무엇일까? 이제부터 $i$는 **정보를 받는 현재 위치**(destination), $j$는 **정보를 읽어 오는 위치**(source)라고 하겠다. 또한 $x_i$는 지금 보고 있는 층에서 $i$번 위치의 Residual Stream이다.
 
-![QK가 위치를 비교해 attention weight를 정하고, OV가 읽어 온 벡터의 성분을 목적지에 기록한다.](figures/02-qk-ov.svg "그림 2. QK와 OV는 각각 어디를 볼지, 무엇을 가져올지 정한다.")
+![Attention Head가 토큰 A의 잔차 흐름에서 정보를 읽어 토큰 B의 잔차 흐름에 쓰는 도식](paper-figures/attention-information-movement.svg "Attention Head의 토큰 간 정보 이동 · Elhage 외, 2021")
+
+[원문 그림 보기](https://transformer-circuits.pub/2021/framework/index.html#architecture-attn-as-movement)
 
 우선 Query와 Key의 내적으로 각 위치 쌍의 attention score를 계산한다. 미래 위치를 가린 뒤, 현재 위치 $i$에서 접근 가능한 후보들에 대해 softmax를 적용하면 Attention Pattern $A$를 얻는다. 층과 head의 표기는 잠시 생략했다.
 
@@ -222,7 +226,9 @@ $W_UW_E$에서 토큰 $t_i$에 해당하는 **열 하나**를 꺼내면 그게 �
 
 이제 Attention Layer를 하나 추가하자. 위와 같이 $z_i$를 구하고 싶다면, 처음 임베딩에 각 head가 써 넣은 결과를 더한 다음 unembedding을 적용하면 된다. Unembedding은 선형이기 때문에 각각의 경로에 먼저 적용하고 더해도 결과가 같다.
 
-![현재의 B는 Direct Path로, 앞서 나온 A는 attention head를 거쳐 후보 C의 logit에 각각 기여한다.](figures/03-logit-paths.svg "그림 3. Direct Path와 single-head path의 기여가 C의 logit에서 합쳐진다.")
+![한 층의 Transformer 식에서 Direct Path와 각 Attention Head의 항을 분리한 원문 도식](paper-figures/one-layer-path-expansion.svg "1층 Transformer의 Direct Path와 각 head의 logit 기여 · Elhage 외, 2021")
+
+[원문 그림 보기](https://transformer-circuits.pub/2021/framework/index.html#onel-path-expansion)
 
 $$
 \begin{aligned}
@@ -272,7 +278,9 @@ $$
 
 여기서 같은 방식 때문에 생기는 문제도 있다. 한 head가 `keep … in mind`와 `keep … at bay`를 모두 지원한다고 해보자. `in`과 `at`이 모두 앞의 `keep`을 찾아가고, `keep`을 찾았을 때 OV가 `mind`와 `bay`를 둘 다 밀어준다면, 이 head만 놓고 볼 때 `keep … in bay`나 `keep … at mind`도 밀어줄 수 있다. QK와 OV가 source를 기준으로 분리되어 있어서 생기는 교차 조합이다. 다른 head나 Direct Path가 이 점수를 다시 바꿀 수 있으므로, 모델이 그 표현을 실제로 생성한다는 뜻까지는 아니다.
 
-![앞선 keep을 공유하는 in과 at이 mind와 bay를 각각 밀어준다. 의도한 두 조합과 교차로 생긴 두 조합이 2×2 표에 표시된다.](figures/04-skip-trigram.svg "그림 4. Source를 공유할 때 QK와 OV가 허용하는 Skip-Trigram 교차 조합.")
+![Pixmap, Lloyd, keep에서 나타난 정상적인 Skip-Trigram과 교차 조합을 나란히 비교한 표](paper-figures/skip-trigram-bugs.svg "Skip-Trigram의 교차 조합 사례 · Elhage 외, 2021")
+
+[원문 그림 보기](https://transformer-circuits.pub/2021/framework/index.html#skip-trigram-bugs)
 
 가중치를 펼쳐 본 덕분에 이런 실패를 구체적으로 물어볼 수 있게 된다. QK가 잘못된 source를 골랐는지, OV가 가져온 정보로 원치 않는 후보까지 밀어줬는지, 아니면 다른 경로가 수정해 주던 예측인지 각각 살펴볼 수 있다. [Interpretation as Skip-Trigrams](https://transformer-circuits.pub/2021/framework/index.html#interpretation-as-skip-trigrams) · [Skip-Trigram Bugs](https://transformer-circuits.pub/2021/framework/index.html#skip-trigram-bugs)
 
@@ -288,8 +296,6 @@ $$
 
 $W_{OV}$에 SVD를 적용해서 $W_{OV}=U\Sigma V^\top$로 쓴다고 하자. $V^\top x_j$는 source 벡터에 어떤 방향의 성분이 있는지 읽는다. $\Sigma$는 성분별 크기를 조절하고, $U$가 이를 목적지의 Residual Stream에 쓰이는 방향으로 변환한다. **오른쪽 singular vector는 읽는 방향**, **왼쪽 singular vector는 쓰는 방향**이다. 주어진 방향으로 얼마나 잘 옮기는지를 singular value로 나타낼 수 있다.
 
-![저랭크 OV를 읽기 방향, 크기 조절, 쓰기 방향으로 나눈 도식.](figures/05-low-rank-ov.svg "그림 5. OV의 특이값 분해에서 읽는 방향과 쓰는 방향을 구분한다.")
-
 위 그림은 OV가 Residual Stream 안에서 어떻게 작동하는지에 대한 것이다. 토큰까지 펼친 행렬에서는 예를 들어 한 head가 사람 이름을 `by` 뒤에서, 장소 이름을 `from` 뒤에서 복사하는 것처럼 항들이 묶여 보이기도 한다. 큰 표에서 먼저 볼 패턴을 찾는 데 도움이 된다. 큰 singular value는 특정 방향의 효과가 강하다는 뜻이다. **읽은 방향과 쓰는 방향이 같은지** 알려면 두 방향의 관계까지 봐야 한다. [원문 · OV의 읽기와 쓰기 부분공간](https://transformer-circuits.pub/2021/framework/index.html#observations-about-attention-heads) · [행렬 요약과 실제 예시](https://transformer-circuits.pub/2021/framework/index.html#summarizing-ovqk-matrices)
 
 #### Copying Head를 찾는 세 가지 단서
@@ -299,6 +305,10 @@ $W_{OV}$에 SVD를 적용해서 $W_{OV}=U\Sigma V^\top$로 쓴다고 하자. $V^
 1. **대각선 값.** 토큰 하나를 읽었을 때 자기 자신의 점수를 올리는 항을 직접 확인한다.
 2. **토큰별 순위.** 그 토큰의 점수가 다른 후보들에 비해 얼마나 크게 오르는지 본다. 같은 철자라도 토큰화가 달라질 수 있으므로 상위 몇 개의 후보도 함께 본다.
 3. **Eigenvalue 분포.** 어떤 토큰 조합 $v$에 대해 $C_{OV}v=\lambda v$이고 $\lambda$가 양의 실수라면, 그 조합이 logit 쪽에서 같은 방향으로 강화된다. 원문에서는 초기화 가중치와 비교해서, 학습된 모델의 여러 head가 양의 방향에 치우친다는 것을 보여준다. 한 모델에서는 12개 중 10개가 이 요약 지표에서 복사 성질을 보였다.
+
+![Attention Head별 OV 고윳값의 양의 방향 편향을 나타낸 원문 히스토그램](paper-figures/copying-heads.svg "학습된 head별 OV 고윳값 요약 · Elhage 외, 2021")
+
+[원문 그림 보기](https://transformer-circuits.pub/2021/framework/index.html#copying-matrix)
 
 이 세 단서는 같은 질문의 다른 부분을 보고 있다. 예를 들어 고유벡터가 서로 직교하지 않으면 양의 eigenvalue들이 있어도 어떤 개별 토큰의 대각선 값은 음수가 될 수 있다. ==**Eigenvalue는 회로 후보를 좁히고, 토큰별 점수와 실제 문맥은 그 후보가 어떻게 작동하는지를 보여준다.**== 이 기준은 뒤에서 Induction Head 후보를 찾을 때에도 그대로 등장한다. [원문 그림 · Eigenvalue 분포와 Copying 통계](https://transformer-circuits.pub/2021/framework/index.html#copying-matrix)
 
@@ -317,8 +327,6 @@ $W_{OV}$에 SVD를 적용해서 $W_{OV}=U\Sigma V^\top$로 쓴다고 하자. $V^
 | Q-Composition | 현재 위치에서 만드는 Query | 지금 찾고 있는 정보가 무엇인지 |
 | K-Composition | source 위치에서 만드는 Key | 어느 위치가 지금의 Query와 맞는지 |
 | V-Composition | source 위치에서 만드는 Value | 그 위치에서 어떤 정보를 가져오는지 |
-
-![첫 번째 head가 쓴 성분이 두 번째 head의 Query, Key, Value에 들어가는 세 경로.](figures/06-head-composition.svg "그림 6. 이전 head의 출력을 뒤쪽 head가 어디에서 읽는지에 따라 Q·K·V 조합이 달라진다.")
 
 이때 앞쪽 head가 써 놓은 성분의 일부를 두 번째 층의 Query, Key 또는 Value가 읽는다. Key로 읽는 경우를 예로 들면, 앞에서 $W_I^{(2)}W_O^{(1)}$이라고 써 둔 Virtual Weight가 $W_K^{(2)}W_O^{(1)}$이 된다. [Three Kinds of Composition](https://transformer-circuits.pub/2021/framework/index.html#three-kinds-of-composition)
 
@@ -368,8 +376,6 @@ $$
 
 이제 앞에서 이야기한 Induction Head를 볼 차례다. 입력으로 $[A][B]\ldots[A]$가 주어졌을 때, 마지막 $A$에서 다음 토큰으로 $B$를 예측한다고 해보자. 이전 $A$가 어디 있었는지 알면 그 뒤의 $B$를 참고할 수 있다. **이전 $A$를 찾는 계산과 그 뒤의 $B$를 읽어 오는 계산**을 어떻게 하나의 head에 연결할 수 있을까?
 
-![이전 A의 정보가 이전 B 위치에 먼저 기록되고, 현재 A가 그 위치를 찾아 B의 logit에 기여하는 세 단계.](figures/07-induction-head.svg "그림 7. Previous-token Head가 남긴 A를 Key에서 찾고, OV는 같은 위치의 B를 읽는다.")
-
 논문에서 다룬 최소 회로는 두 개의 head로 설명할 수 있다.
 
 1. **첫 번째 층의 Previous-token Head.** 앞쪽 $B$의 위치에서 한 칸 이전의 $A$를 읽는다. 그리고 읽은 정보를 $B$ 위치의 Residual Stream에 더한다. 원래 그 위치에 있던 $B$의 임베딩 경로도 남아 있다.
@@ -377,6 +383,10 @@ $$
 3. **같은 Induction Head에서 OV Circuit.** 실제로 attention을 준 위치에는 $B$의 정보가 있다. 복사 성질을 가진 OV Circuit이 그 정보를 읽고, 최종적으로 다음 토큰 후보 $B$의 logit을 올린다.
 
 내가 이 부분에서 먼저 확인하고 싶었던 것은 **어느 위치에 무엇이 있는지**였다. 첫 번째 층이 끝난 뒤, 이전 $B$의 위치에는 ‘이 위치의 토큰은 $B$다’에 해당하는 정보와 ‘바로 앞에 $A$가 나왔다’에 해당하는 정보가 같이 있다. 앞의 것은 OV에서 활용하고, 뒤의 것은 QK에서 활용한다. ==**같은 위치에서 한쪽은 찾기 위한 정보를, 다른 쪽은 예측에 쓸 정보를 읽는다.**== [원문 그림 · Position Shift와 Induction Head](https://transformer-circuits.pub/2021/framework/index.html#how-induction-heads-work)
+
+![Potters와 Dursley 예시에서 Key, Query, attention으로 옮긴 정보와 logit 기여가 표시된 그림](paper-figures/induction-mechanism.svg "더 큰 모델에서 관찰한 Induction Head의 두 사례 · Elhage 외, 2021")
+
+[원문 그림 보기](https://transformer-circuits.pub/2021/framework/index.html#how-induction-heads-work)
 
 > [!NOTE] 간단한 예시
 > 입력으로 `[라][무] … [라]`가 주어졌다고 하자. 괄호 하나는 토큰 하나라고 가정한다. 마지막 `[라]`가 첫 번째 `[라]`에 attention을 주는 장면을 상상하기 쉽다. 실제로 이 회로에서는 첫 번째 head가 `[무]` 위치에 이전 토큰 `[라]`의 정보를 미리 써 둔다. 두 번째 head는 그 정보를 Key로 읽어 `[무]` 위치를 찾고, 그 위치에 있던 `[무]`의 점수를 올린다.
@@ -391,11 +401,17 @@ $$
 2. **무작위 토큰을 반복해도 같은 패턴이 나타나는지.** 어휘에서 균등하게 뽑은 토큰 시퀀스를 세 번 반복해 넣었다. 예를 들어 $[A][B][C][A][B][C][A][B][C]$라면, 두 번째 $A$ 위치에서 첫 번째 반복 구간의 $B$를 가리키는지 보는 식이다. 토큰 사이에 일반적인 언어 규칙이 없어도, 앞에 나온 순서를 참고해 다음 토큰을 복사하는 패턴을 관찰할 수 있었다. Attention 그림에서 반복 간격만큼 떨어져 보이는 띠를 보면 이 동작을 이해하기 쉽다.
 3. **가중치에도 이 설명과 맞는 구조가 있는지.** 뒤쪽 head가 읽은 토큰의 점수를 올리는 OV 구조와, 앞쪽 head가 옮겨 놓은 이전 토큰의 정보를 현재 토큰과 맞춰보는 QK 구조가 함께 있어야 한다. 저자들은 두 행렬의 eigenvalue 요약 지표를 봤을 때, 지목한 Induction Head들이 두 성질 모두에서 강하게 나타남을 확인했다. 이 지표는 후보를 찾는 단서이고, 앞의 문맥 실험과 함께 봤을 때 어떤 회로인지 더 구체적으로 해석할 수 있다.
 
-![A B C를 반복한 입력에서 두 번째 반복부터 앞선 같은 토큰의 바로 다음 위치에 밝은 attention 칸이 띠를 이룬다.](figures/08-repeat-attention.svg "그림 8. 반복 토큰에서 관찰할 띠를 설명하는 모식도. 색을 칠한 칸은 예시다.")
+![가로축의 OV 복사 지표와 세로축의 K-composed QK 매칭 지표가 모두 높은 곳에 Induction Head가 모인 산점도](paper-figures/induction-qk-ov.svg "Induction Head의 OV와 QK 고윳값 지표 · Elhage 외, 2021")
 
-그림 8에서 행은 **현재 토큰**, 열은 **읽을 토큰**이다. 두 번째 $A$에 해당하는 행과 첫 번째 $B$ 열을 먼저 찍어보면 된다. 그 다음 행인 두 번째 $B$를 보면, 첫 번째 $C$를 가리킨다. 같이 이동하는 칸들이 비스듬한 띠를 만든다. 반복한 두 구간에서 같은 위치끼리 잇는 그림을 기대했다면, 여기서는 읽는 곳이 **이전 일치 지점보다 한 칸 뒤**라는 점이 중요하다. 원문은 임의로 고른 실제 어휘 토큰 세트를 반복해서 이 패턴을 보여준다. 원문 실험의 `<START>`에서 대기하는 head가 강한 attention weight를 보일 때도, 그 위치의 Value 크기를 곱하면 실제로 이동하는 벡터가 작은 경우를 구별할 수 있다. [원문 인터랙티브 그림 · 일반 텍스트와 무작위 반복 입력](https://transformer-circuits.pub/2021/framework/index.html#function-of-induction-heads) · [원문 그림 · QK/OV 점수의 산점도](https://transformer-circuits.pub/2021/framework/index.html#checking-the-mechanistic-theory)
+[원문 그림 보기](https://transformer-circuits.pub/2021/framework/index.html#checking-the-mechanistic-theory)
+
+반복 입력은 원문에서 head와 토큰을 직접 선택해 볼 수 있다. 앞에서 나온 같은 토큰의 바로 다음 위치로 시선이 이어지는지 먼저 확인해 보면 좋다. 반복 구간 사이의 비스듬한 띠가 한 칸 밀려 나타나는 이유다. 원문 실험의 `<START>`에서 대기하는 head가 강한 attention weight를 보일 때도, 그 위치의 Value 크기를 곱하면 실제로 이동하는 벡터가 작은 경우를 구별할 수 있다. [원문 인터랙티브 그림 · 무작위 토큰 반복](https://transformer-circuits.pub/2021/framework/index.html#Paper1_AttentionMulti_333e578) · [원문 인터랙티브 그림 · 일반 텍스트](https://transformer-circuits.pub/2021/framework/index.html#Paper1_AttentionMulti_4749b2c)
 
 한 가지 읽을 때 주의할 점이 있다. 원문에 있는 Q/K/V-Composition 그림은 행렬 곱의 Frobenius norm을 계산하는 과정에 오류가 있어서 저자들이 뒤에 정정했다. 수정된 그림에서도 Previous-token Head의 K-Composition은 중요하게 남았다. 추가로 두 Induction Head가 직전의 여러 토큰을 참고하는 다른 head와도 연결되는 것이 보인다. 위의 $[A][B]\ldots[A]$ 예시를 최소 회로로 잡아 두면, 수정된 그림에서 여기에 어떤 경로가 더 붙었는지 살펴볼 수 있다. [분석에 사용된 시각화](https://transformer-circuits.pub/2021/framework/index.html#analyzing-a-two-layer-model) · [저자 정정 및 수정된 그림](https://transformer-circuits.pub/2021/framework/index.html#comment-errata)
+
+![Q-Composition, K-Composition, V-Composition을 정정 전과 후로 비교한 원문 그림](paper-figures/composition-erratum.svg "저자 정정 그림. 위쪽은 기존 결과, 아래쪽은 수정된 결과 · Elhage 외, 2021")
+
+[원문 그림 보기](https://transformer-circuits.pub/2021/framework/index.html#comment-errata)
 
 ***
 
@@ -413,7 +429,9 @@ $$
 
 각 단계에서 다음 토큰을 예측한 loss를 비교하면, head를 두 개 거치는 경로까지 추가했을 때 loss가 얼마나 줄었는지 볼 수 있다. 논문의 그림에서 Direct Path는 균등하게 예측할 때보다 loss를 약 1.8 nats 줄였다. 그 위에 head 하나를 거치는 항들을 전부 더했을 때는 5.2 nats, 두 head가 차례로 Value를 전달하는 경로까지 더했을 때는 0.3 nats가 추가로 줄었다. Nats는 자연로그를 사용한 loss의 단위다. 이 모델에서 **2차 V-Composition 경로의 추가 기여가 작았다**는 건 이 차이를 말한다.
 
-![균등 예측 대비 Direct Path의 추가 손실 감소는 1.8 nats, single-head paths를 더하면 5.2, two-head OV paths를 더하면 0.3이다.](figures/09-term-importance.svg "그림 9. Elhage 외의 2층 모델 실험 수치를 다시 그린 그래프. 각 막대는 해당 경로를 더했을 때의 추가 개선량이다.")
+![Direct Path, 개별 Attention Head, Virtual Attention Head 순으로 추가했을 때의 손실 개선을 비교한 원문 표](paper-figures/term-importance.svg "경로 차수에 따른 추가 손실 감소 · Elhage 외, 2021")
+
+[원문 그림 보기](https://transformer-circuits.pub/2021/framework/index.html#term-importance-analysis)
 
 두 번째 층의 head가 여전히 이전에 본 $B$를 잘 찾아간다. ==**실험을 시작하기 전에 K-Composition이 반영된 Attention Pattern을 이미 고정했다.**== 실험 내내 두 번째 층의 head는 원래 모델이 골랐던 위치를 보고 있었다. 그러므로 이 실험에서 loss 차이가 작다는 결과는 **OV를 두 번 거치는 경로의 추가 기여**에 관한 것이다. 앞쪽 head가 뒤쪽 head에게 어디를 봐야 하는지 알려준 효과를 측정하려면, 같은 입력에서 **그 head가 Key 경로에 써 넣은 성분을 바꾸고 Attention Pattern을 다시 계산**하는 개입이 필요하다. [원문 두 그래프 · Term Importance Analysis](https://transformer-circuits.pub/2021/framework/index.html#term-importance-analysis)
 
