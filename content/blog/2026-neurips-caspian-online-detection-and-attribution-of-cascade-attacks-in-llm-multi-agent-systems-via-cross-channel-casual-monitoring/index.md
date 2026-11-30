@@ -39,7 +39,7 @@ LLM Agent 개념이 등장하면서 에이전트들이 협업하는 Multi-Agent 
 
 따라서, 본 논문의 핵심 관점은 Cascade의 시작이 단순한 이상 메시지가 아닌, ==**시스템 내 영향 전파 구조가 바뀌는 현상**==이라고 본다. 이를 **(1) 영향력 증가(amplification)**, **(2) 전파 방식 간 결합 강화(synchronization)**, **(3) 여러 채널로의 확산(cross-channel propagation)**, **(4) 여러 turn에 걸친 지속성(persistence)**이라는 신호로 설명한다.
 
-<figure><img src="Overview%20of%20CASPIAN.png" alt=""><figcaption>Fig 1. Overview of CASPIAN</figcaption></figure>
+![CASPIAN의 전체 구조](<Overview of CASPIAN.png> "Fig. 1. Overview of CASPIAN")
 
 논문에서 제안하는 CASPIAN은, 위와 같은 동적인 인과 구조를 online으로 추정하고, spectral 신호를 모니터링하여 Abrupt Cascade와 Gradual Cascade를 탐지한다. 이후에는 저장된 영향 정보를 이용해 cascade의 origin, bridge, amplifier와 주요 전파 경로를 추정한다.
 
