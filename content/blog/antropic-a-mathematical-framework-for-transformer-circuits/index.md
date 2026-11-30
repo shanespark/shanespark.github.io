@@ -6,7 +6,7 @@ keyword: Anthropic
 date: 2026-11-30
 topic: Paper Review
 summary: An early Anthropic paper on mechanistic interpretability that had a lasting influence on me.
-draft: true
+draft: false
 authors:
   - me
 math: true
