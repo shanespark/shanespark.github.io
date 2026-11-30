@@ -3,10 +3,10 @@ title: '[Anthropic] A Mathematical Framework for Transformer Circuits'
 card_image: Screenshot 2026-11-24 at 11.39.51 AM.png
 category: Interpretability/XAI
 keyword: Anthropic
-date: 2026-09-25
+date: 2026-11-30
 topic: Paper Review
-summary: 0층의 bigram부터 2층의 Induction Head까지, 내가 Transformer의 다음 토큰 예측을 가중치에서부터 따라가 본 리뷰.
-draft: true
+summary: Anthropic's very first trial to define Mechanistic Interpretability, and it inspired me a lot.
+draft: false
 authors:
   - me
 math: true
@@ -143,8 +143,6 @@ Token unembedding은 마지막 residual stream를 토큰별 점수인 logits로 
 
 ![Residual Stream의 읽기와 쓰기, 곱으로 드러나는 Virtual Weight](paper-figures/virtual-weights.svg "Residual Stream에서 두 레이어를 잇는 Virtual Weight")
 
-[원문 그림 보기](https://transformer-circuits.pub/2021/framework/index.html#virtual-weights)
-
 첫 번째 head가 결과 벡터 $u$를 출력 행렬 $W_O^{(1)}$로 변환해서 Residual Stream에 써 넣는다고 하자. 그 뒤에 있는 head는 이 Residual Stream을 입력 행렬 $W_I^{(2)}$로 읽는다. 전체 Residual Stream에는 임베딩과 다른 head의 결과도 같이 들어 있지만, 일단 $u$에서 출발한 성분만 꺼내 보면 다음과 같다.
 
 $$
@@ -168,8 +166,6 @@ $$
 그러면 Attention Head가 실제로 옮기는 정보는 무엇일까? 이제부터 $i$는 **정보를 받는 현재 위치**(destination), $j$는 **정보를 읽어 오는 위치**(source)라고 하겠다. 또한 $x_i$는 지금 보고 있는 층에서 $i$번 위치의 Residual Stream이다.
 
 ![Attention Head가 토큰 A의 잔차 흐름에서 정보를 읽어 토큰 B의 잔차 흐름에 쓰는 도식](paper-figures/attention-information-movement.svg "Attention Head의 토큰 간 정보 이동")
-
-[원문 그림 보기](https://transformer-circuits.pub/2021/framework/index.html#architecture-attn-as-movement)
 
 우선 Query와 Key의 내적으로 각 위치 쌍의 attention score를 계산한다. 미래 위치를 가린 뒤, 현재 위치 $i$에서 접근 가능한 후보들에 대해 softmax를 적용하면 Attention Pattern $A$를 얻는다. 층과 head의 표기는 잠시 생략했다.
 
@@ -228,18 +224,6 @@ $W_UW_E$에서 토큰 $t_i$에 해당하는 **열 하나**를 꺼내면 그게 �
 
 ![한 층의 Transformer 식에서 Direct Path와 각 Attention Head의 항을 분리한 원문 도식](paper-figures/one-layer-path-expansion.svg "1층 Transformer의 Direct Path와 각 head의 logit 기여")
 
-[원문 그림 보기](https://transformer-circuits.pub/2021/framework/index.html#onel-path-expansion)
-
-$$
-\begin{aligned}
-z_i
-&= W_U \left(W_Ee_{t_i}
-     + \sum_h \sum_{j\le i} A^h_{ij} W_{OV}^h W_Ee_{t_j}\right)\\
-&= W_UW_Ee_{t_i}
-     + \sum_h \sum_{j\le i} A^h_{ij}\bigl(W_UW_{OV}^hW_E\bigr)e_{t_j}.
-\end{aligned}
-$$
-
 앞 항은 현재 토큰이 Direct Path를 타고 만든 점수다. 뒤 항은 각 head가 문맥에서 읽은 토큰이 그 head를 타고 만든 점수다. 특정 후보 토큰 $C$에 대한 logit을 보고 있다면 $z_i$ 전체를 볼 필요도 없다. 이 식에서 $C$에 해당하는 성분을 읽고, 관심 있는 head와 source 위치의 항이 그 성분에 얼마를 더했는지 보면 된다.
 
 이게 **Path Expansion**이다. 층 단위로 계산하던 식을, 입력에서 최종 logit까지 이어지는 경로 단위로 다시 적었다. 두 번째 층을 추가하면 head 두 개를 차례로 거치는 항이 생긴다.
@@ -280,8 +264,6 @@ $$
 
 ![Pixmap, Lloyd, keep에서 나타난 정상적인 Skip-Trigram과 교차 조합을 나란히 비교한 표](paper-figures/skip-trigram-bugs.svg "Skip-Trigram의 교차 조합 사례")
 
-[원문 그림 보기](https://transformer-circuits.pub/2021/framework/index.html#skip-trigram-bugs)
-
 가중치를 펼쳐 본 덕분에 이런 실패를 구체적으로 물어볼 수 있게 된다. QK가 잘못된 source를 골랐는지, OV가 가져온 정보로 원치 않는 후보까지 밀어줬는지, 아니면 다른 경로가 수정해 주던 예측인지 각각 살펴볼 수 있다.
 
 #### 토큰의 종류를 보는 Head, 위치를 보는 Head
@@ -307,8 +289,6 @@ $W_{OV}$에 SVD를 적용해서 $W_{OV}=U\Sigma V^\top$로 쓴다고 하자. $V^
 3. **Eigenvalue 분포.** 어떤 토큰 조합 $v$에 대해 $C_{OV}v=\lambda v$이고 $\lambda$가 양의 실수라면, 그 조합이 logit 쪽에서 같은 방향으로 강화된다. 원문에서는 초기화 가중치와 비교해서, 학습된 모델의 여러 head가 양의 방향에 치우친다는 것을 보여준다. 한 모델에서는 12개 중 10개가 이 요약 지표에서 복사 성질을 보였다.
 
 ![Attention Head별 OV 고윳값의 양의 방향 편향을 나타낸 원문 히스토그램](paper-figures/copying-heads.svg "학습된 head별 OV 고윳값 요약")
-
-[원문 그림 보기](https://transformer-circuits.pub/2021/framework/index.html#copying-matrix)
 
 이 세 단서는 같은 질문의 다른 부분을 보고 있다. 예를 들어 고유벡터가 서로 직교하지 않으면 양의 eigenvalue들이 있어도 어떤 개별 토큰의 대각선 값은 음수가 될 수 있다. ==**Eigenvalue는 회로 후보를 좁히고, 토큰별 점수와 실제 문맥은 그 후보가 어떻게 작동하는지를 보여준다.**== 이 기준은 뒤에서 Induction Head 후보를 찾을 때에도 그대로 등장한다.
 
@@ -386,8 +366,6 @@ $$
 
 ![Potters와 Dursley 예시에서 Key, Query, attention으로 옮긴 정보와 logit 기여가 표시된 그림](paper-figures/induction-mechanism.svg "더 큰 모델에서 관찰한 Induction Head의 두 사례")
 
-[원문 그림 보기](https://transformer-circuits.pub/2021/framework/index.html#how-induction-heads-work)
-
 > [!NOTE] 간단한 예시
 > 입력으로 `[라][무] … [라]`가 주어졌다고 하자. 괄호 하나는 토큰 하나라고 가정한다. 마지막 `[라]`가 첫 번째 `[라]`에 attention을 주는 장면을 상상하기 쉽다. 실제로 이 회로에서는 첫 번째 head가 `[무]` 위치에 이전 토큰 `[라]`의 정보를 미리 써 둔다. 두 번째 head는 그 정보를 Key로 읽어 `[무]` 위치를 찾고, 그 위치에 있던 `[무]`의 점수를 올린다.
 
@@ -402,8 +380,6 @@ $$
 3. **가중치에도 이 설명과 맞는 구조가 있는지.** 뒤쪽 head가 읽은 토큰의 점수를 올리는 OV 구조와, 앞쪽 head가 옮겨 놓은 이전 토큰의 정보를 현재 토큰과 맞춰보는 QK 구조가 함께 있어야 한다. 저자들은 두 행렬의 eigenvalue 요약 지표를 봤을 때, 지목한 Induction Head들이 두 성질 모두에서 강하게 나타남을 확인했다. 이 지표는 후보를 찾는 단서이고, 앞의 문맥 실험과 함께 봤을 때 어떤 회로인지 더 구체적으로 해석할 수 있다.
 
 ![가로축의 OV 복사 지표와 세로축의 K-composed QK 매칭 지표가 모두 높은 곳에 Induction Head가 모인 산점도](paper-figures/induction-qk-ov.svg "Induction Head의 OV와 QK 고윳값 지표")
-
-[원문 그림 보기](https://transformer-circuits.pub/2021/framework/index.html#checking-the-mechanistic-theory)
 
 반복 입력은 원문에서 head와 토큰을 직접 선택해 볼 수 있다. 앞에서 나온 같은 토큰의 바로 다음 위치로 시선이 이어지는지 먼저 확인해 보면 좋다. 반복 구간 사이의 비스듬한 띠가 한 칸 밀려 나타나는 이유다. 원문 실험의 `<START>`에서 대기하는 head가 강한 attention weight를 보일 때도, 그 위치의 Value 크기를 곱하면 실제로 이동하는 벡터가 작은 경우를 구별할 수 있다.
 
@@ -429,8 +405,6 @@ $$
 
 ![Direct Path, 개별 Attention Head, Virtual Attention Head 순으로 추가했을 때의 손실 개선을 비교한 원문 표](paper-figures/term-importance.svg "경로 차수에 따른 추가 손실 감소")
 
-[원문 그림 보기](https://transformer-circuits.pub/2021/framework/index.html#term-importance-analysis)
-
 두 번째 층의 head가 여전히 이전에 본 $B$를 잘 찾아간다. ==**실험을 시작하기 전에 K-Composition이 반영된 Attention Pattern을 이미 고정했다.**== 실험 내내 두 번째 층의 head는 원래 모델이 골랐던 위치를 보고 있었다. 그러므로 이 실험에서 loss 차이가 작다는 결과는 **OV를 두 번 거치는 경로의 추가 기여**에 관한 것이다. 앞쪽 head가 뒤쪽 head에게 어디를 봐야 하는지 알려준 효과를 측정하려면, 같은 입력에서 **그 head가 Key 경로에 써 넣은 성분을 바꾸고 Attention Pattern을 다시 계산**하는 개입이 필요하다.
 
 저자들은 1차 항을 층별로 나눈 그래프도 보여준다. 이 모델에서 Direct Path와 2층 head의 항이 이미 들어 있을 때 1층의 1차 항을 추가한 개선량은 약 0.05 nats였다. Direct Path만 들어 있을 때는 1층 항의 개선량이 약 1.3 nats였다. 이렇게 **무엇을 이미 포함했는지에 따라 달라지는 숫자**를 층 전체의 중요도 순위처럼 읽으면, 1층이 만들어 준 K-Composition까지 작다고 착각하기 쉽다. 실험을 읽을 때는 비교한 두 조건과 고정한 값을 같이 적어두는 것이 좋다.
@@ -445,7 +419,7 @@ $$
 
 물론 실제 규모의 Transformer에서 같은 방식으로 모든 경로를 전개해서 확인하기는 어렵다. 여기서는 MLP를 제거했고, 가짓수가 적은 작은 모델을 중심으로 분석했다. 층이 많아지면 가능한 경로도 빠르게 늘어난다. 또 실제 모델의 Layer Normalization에는 입력에 따라 바뀌는 스케일이 있어, Attention Pattern만 고정했다고 단순화한 식처럼 모든 경로를 하나의 고정된 선형식으로 비교할 수는 없다. 이 논문의 장점은 어떤 패턴을 설명하고 싶을 때부터 출발점을 좁힐 수 있는 데에 있다고 본다.
 
-### Attention-only 밖으로 나가면
+### Attention-only 가 아닌 경우...
 
 논문 부록에는 MLP가 들어왔을 때도 살펴볼 수 있는 지점이 나온다. **MLP에 들어가기 전의 값**은 Residual Stream에 입력 행렬을 곱해서 얻는다. 앞선 attention 경로를 전개하고 이 입력 행렬까지 곱하면, 어느 head가 옮긴 토큰의 정보가 어떤 neuron의 **pre-activation**에 기여했는지 볼 수 있다. MLP의 활성화 함수인 GeLU를 통과하면 입력 변화에 대한 출력 변화는 비선형이다. 그래서 실제로 어떤 입력에서 neuron이 활성화되는지 관찰하고, 그 결과가 어느 방향으로 다시 Residual Stream에 써지는지 확인해야 한다.
 
