@@ -25,4 +25,6 @@ Ben Hagag et al. · Carnegie Mellon University · 2026년 7월 9일
 
 # 1. Why Multi-Agent and its Security?
 
-###
+최근 AI 시스템은 여러 Agent가 계획, 실행, 도구 사용, 기억, 조정 등으로 역할을 나누어 길거나 복잡한 작업을 수행하도록 발전해왔다.
+
+AI의 능력이 증가함에 따라, Agent를 보호하기 위한 보호기법도 함께 발전했지만, 개별 Agent는 안전하다 하더라도
