@@ -1,10 +1,12 @@
 ---
 title: Test
+card_image: ''
+category: ''
+keyword: Writing Guide
 date: 2026-11-20
 topic: Research Note
-keyword: Writing Guide
 summary: '블로그 글쓰기 가이드: 수식, 이미지, 표, 코드와 서식을 작성하는 방법 및 실제 표시 예시.'
-draft: false
+draft: true
 authors:
   - me
 math: true
