@@ -8,9 +8,7 @@ name:
   family: Park
 role: AI Safety Researcher
 bio: |-
-  My research focuses on **Security for AI**, with particular interests in **Mechanistic Interpretability**, **LLM & Agent Security**, and **Trustworthy Multimodal AI**. I am interested in how internal representations shape model behavior and how interpretability can inform the evaluation and mitigation of unsafe or adversarial behavior. Drawing on my cybersecurity background at Ajou University, I approach these questions through empirical analysis of AI models and a systems security perspective.
-
-  During the **11th Best of the Best (BoB) program’s Security Consulting track**, I led a five-person team investigating UEFI vulnerabilities. In my research, I emphasize reproducible experiments, clear evaluation criteria, and careful analysis of failure cases.
+  My research focuses on **Security for AI**, with particular interests in **Mechanistic Interpretability**, **LLM & Agent Security**, and **Trustworthy Multimodal AI**. I am interested in how internal representations shape model behavior and how interpretability can inform the evaluation and mitigation of unsafe or adversarial behavior. I draw on my cybersecurity training at Ajou University and my experience leading a five-person team that investigated UEFI vulnerabilities in the **11th Best of the Best (BoB) program’s Security Consulting track**.
 affiliations:
 - name: Seoul National University
   url: https://en.snu.ac.kr/
@@ -30,7 +28,7 @@ education:
   institution: Ajou University
   start: '2021-03-02'
   end: '2027-02-22'
-  gpa: 3.9 / 4.5
+  gpa: 3.91 / 4.5
   note: Expected graduation in February 2027
   year: 2021-03-02 – 2027-02-22 (expected)
 interests:
